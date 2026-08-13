@@ -68,6 +68,11 @@
             overflow-x: hidden;
         }
 
+        /* Language Toggle CSS Logic (3 Languages) */
+        body.lang-en .lang-id, body.lang-en .lang-zh { display: none !important; }
+        body.lang-id .lang-en, body.lang-id .lang-zh { display: none !important; }
+        body.lang-zh .lang-en, body.lang-zh .lang-id { display: none !important; }
+
         /* Intro Screen & Shatter Effect */
         #intro-screen {
             transition: opacity 0.8s ease-out;
@@ -75,10 +80,14 @@
         .intro-fragment {
             position: absolute;
             background-image: url('https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA');
-            background-size: 200px 200px;
+            background-size: 150px 150px;
             background-repeat: no-repeat;
             transition: transform 1.2s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 1s cubic-bezier(0.1, 0.8, 0.2, 1);
         }
+        @media (min-width: 768px) {
+            .intro-fragment { background-size: 200px 200px; }
+        }
+        
         #intro-text-container {
             transition: opacity 0.4s, transform 0.4s;
         }
@@ -105,11 +114,7 @@
             transform: skewX(-20deg);
             transition: all 0.5s ease;
         }
-
-        .glass-card:hover::before {
-            left: 150%;
-        }
-
+        .glass-card:hover::before { left: 150%; }
         .glass-card:hover {
             border-color: rgba(0, 240, 255, 0.3);
             box-shadow: 0 10px 40px rgba(0, 240, 255, 0.1);
@@ -124,13 +129,11 @@
             background-size: 200% auto;
             animation: gradientMove 4s linear infinite;
         }
-
         .text-gradient-gold {
             background: linear-gradient(90deg, #FCEABB 0%, #D4AF37 50%, #F8B500 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-
         @keyframes gradientMove {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -140,12 +143,8 @@
         /* 3D Canvas Container */
         #canvas-container {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none; /* Let clicks pass through */
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; 
         }
 
         /* Scroll Animations */
@@ -155,8 +154,7 @@
             transition: all 1s cubic-bezier(0.5, 0, 0, 1);
         }
         .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
+            opacity: 1; transform: translateY(0);
         }
 
         /* Cyberpunk Button */
@@ -166,10 +164,11 @@
             border: 1px solid #00F0FF;
             color: #00F0FF;
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             overflow: hidden;
             transition: 0.3s;
             z-index: 1;
+            cursor: pointer;
         }
         .btn-cyber::before {
             content: '';
@@ -199,133 +198,257 @@
             mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
             -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
         }
+
+        /* Timeline Advanced Animations */
+        .timeline-progress-bar {
+            height: 0%;
+            transition: height 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .timeline-node {
+            transition: all 0.5s ease-out;
+            transform: scale(0);
+            opacity: 0;
+        }
+        .timeline-node.active {
+            transform: scale(1);
+            opacity: 1;
+            background-color: #00F0FF;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.8), 0 0 40px rgba(0, 240, 255, 0.4);
+        }
+        .timeline-node.active-blue {
+            background-color: #3B82F6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.8), 0 0 40px rgba(59, 130, 246, 0.4);
+            border-color: #3B82F6;
+        }
+        .timeline-content-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .timeline-content-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .timeline-content-mobile {
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .timeline-content-left.active, .timeline-content-right.active, .timeline-content-mobile.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
     </style>
 </head>
-<body class="antialiased selection:bg-accent-cyan selection:text-dark-900">
+<body class="antialiased selection:bg-accent-cyan selection:text-dark-900 lang-en">
 
-    <!-- INTRO SCREEN: Shatter Animation -->
-    <div id="intro-screen" class="fixed inset-0 z-[100] bg-dark-900 flex flex-col items-center justify-center">
-        <!-- Background Grid -->
+    <!-- INTRO SCREEN: Language Select & Shatter Gateway -->
+    <div id="intro-screen" class="fixed inset-0 z-[100] bg-dark-900 flex flex-col items-center justify-center p-4">
         <div class="absolute inset-0 bg-grid opacity-30 pointer-events-none"></div>
+        <div id="intro-glow" class="absolute w-[200px] h-[200px] md:w-[300px] md:h-[300px] bg-accent-cyan/20 rounded-full blur-[60px] animate-pulse transition-opacity duration-500"></div>
         
-        <!-- Glowing Orb Background -->
-        <div id="intro-glow" class="absolute w-[300px] h-[300px] bg-accent-cyan/20 rounded-full blur-[60px] animate-pulse transition-opacity duration-500"></div>
-        
-        <!-- Shatter Container (Profile Photo) -->
-        <div id="shatter-container" class="relative w-[200px] h-[200px] rounded-full overflow-hidden cursor-pointer z-10 border-2 border-accent-cyan shadow-[0_0_30px_rgba(0,240,255,0.4)] hover:shadow-[0_0_50px_rgba(0,240,255,0.8)] transition-shadow duration-300 group">
-            <!-- Overlay indicator to click -->
-            <div id="click-overlay" class="absolute inset-0 bg-dark-900/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 backdrop-blur-sm">
-                <div class="text-center">
-                    <i class="fas fa-fingerprint text-accent-cyan text-4xl mb-2"></i>
-                    <p class="text-white text-xs font-mono tracking-widest uppercase">Tap to Enter</p>
-                </div>
-            </div>
-            <!-- Javascript will inject 144 fragments of the image here -->
+        <!-- Shatter Container -->
+        <div id="shatter-container" class="relative w-[150px] h-[150px] md:w-[200px] md:h-[200px] rounded-full overflow-hidden z-10 border-2 border-accent-cyan shadow-[0_0_30px_rgba(0,240,255,0.4)] transition-shadow duration-300">
+            <!-- Fragment akan diinjeksi via JS -->
         </div>
         
-        <!-- Loading Text -->
-        <div id="intro-text-container" class="mt-10 text-center z-10">
-            <h2 class="font-display text-2xl md:text-3xl font-bold text-white tracking-widest mb-2">ABI HABUDIN</h2>
-            <p class="text-accent-cyan text-sm tracking-[0.3em] font-mono mb-6 animate-pulse">SYSTEM STANDBY</p>
-            <div class="inline-flex items-center gap-2 px-4 py-2 border border-white/10 rounded bg-white/5 text-gray-400 text-xs font-mono">
-                <span class="w-2 h-2 rounded-full bg-accent-cyan animate-ping"></span>
-                CLICK PORTRAIT TO INITIALIZE
+        <div id="intro-text-container" class="mt-8 text-center z-20 w-full max-w-lg">
+            <h2 class="font-display text-xl md:text-3xl font-bold text-white tracking-widest mb-1">ABI HABUDIN</h2>
+            <p class="text-accent-cyan text-[10px] md:text-xs tracking-[0.3em] font-mono mb-8 animate-pulse">SYSTEM INITIALIZATION</p>
+            
+            <p class="text-gray-400 text-[10px] md:text-xs font-mono mb-4 tracking-widest uppercase">Select Interface Language</p>
+            
+            <!-- Language Buttons (Responsive Flex) -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4 w-full px-4">
+                <button onclick="selectLanguage('en')" class="btn-cyber w-full sm:w-auto px-4 py-3 text-xs md:text-sm font-bold rounded flex items-center justify-center gap-2 group hover:bg-accent-cyan/10">
+                    <span class="text-white group-hover:text-accent-cyan transition-colors">EN</span> 
+                    <span class="w-px h-4 bg-accent-cyan/50 block"></span> 
+                    <span class="text-gray-300 group-hover:text-white">ENGLISH</span>
+                </button>
+                <button onclick="selectLanguage('id')" class="btn-cyber w-full sm:w-auto px-4 py-3 text-xs md:text-sm font-bold rounded flex items-center justify-center gap-2 group hover:bg-accent-cyan/10">
+                    <span class="text-white group-hover:text-accent-cyan transition-colors">ID</span> 
+                    <span class="w-px h-4 bg-accent-cyan/50 block"></span> 
+                    <span class="text-gray-300 group-hover:text-white">BAHASA</span>
+                </button>
+                <button onclick="selectLanguage('zh')" class="btn-cyber w-full sm:w-auto px-4 py-3 text-xs md:text-sm font-bold rounded flex items-center justify-center gap-2 group hover:bg-accent-cyan/10">
+                    <span class="text-white group-hover:text-accent-cyan transition-colors">ZH</span> 
+                    <span class="w-px h-4 bg-accent-cyan/50 block"></span> 
+                    <span class="text-gray-300 group-hover:text-white font-display">中文</span>
+                </button>
             </div>
         </div>
     </div>
 
-    <nav class="fixed w-full top-0 z-50 bg-dark-900/70 backdrop-blur-xl border-b border-white/5 transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-6 lg:px-12">
-            <div class="flex justify-between items-center h-20">
+    <nav class="fixed w-full top-0 z-50 bg-dark-900/80 backdrop-blur-xl border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+            <div class="flex justify-between items-center h-16 md:h-20">
                 <div class="flex-shrink-0 flex items-center gap-3">
-                    <img src="https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA" alt="Abi Habudin Profile" class="w-9 h-9 rounded-full border border-accent-cyan/50 object-cover shadow-[0_0_10px_rgba(0,240,255,0.3)]">
-                    <span class="font-display text-xl font-bold tracking-wider text-white">HABUDIN</span>
+                    <img src="https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA" alt="Abi Habudin" class="w-8 h-8 md:w-9 md:h-9 rounded-full border border-accent-cyan/50 object-cover shadow-[0_0_10px_rgba(0,240,255,0.3)]">
+                    <span class="font-display text-lg md:text-xl font-bold tracking-wider text-white">HABUDIN</span>
                 </div>
+                
+                <!-- Desktop Menu -->
                 <div class="hidden md:flex space-x-8 items-center">
-                    <a href="#about" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Overview</a>
-                    <a href="#expertise" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Architecture</a>
-                    <a href="#projects" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Impact Metrics</a>
-                    <a href="#experience" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Timeline</a>
-                    <a href="#contact" class="btn-cyber px-6 py-2.5 text-xs font-bold rounded">Connect <i class="fas fa-network-wired ml-2"></i></a>
+                    <a href="#about" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">
+                        <span class="lang-en">Overview</span><span class="lang-id">Ringkasan</span><span class="lang-zh">概览</span>
+                    </a>
+                    <a href="#expertise" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">
+                        <span class="lang-en">Architecture</span><span class="lang-id">Arsitektur</span><span class="lang-zh">架构</span>
+                    </a>
+                    <a href="#projects" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">
+                        <span class="lang-en">Impact</span><span class="lang-id">Dampak</span><span class="lang-zh">影响</span>
+                    </a>
+                    <a href="#experience" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">
+                        <span class="lang-en">Timeline</span><span class="lang-id">Linimasa</span><span class="lang-zh">经历</span>
+                    </a>
+                    <a href="#contact" class="btn-cyber px-5 py-2 text-xs font-bold rounded">
+                        <span class="lang-en">Connect</span><span class="lang-id">Hubungi</span><span class="lang-zh">联系我</span>
+                    </a>
                 </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none p-2">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dark-800 border-b border-white/10 absolute w-full left-0 top-16 shadow-2xl">
+            <div class="px-4 pt-2 pb-6 space-y-2 flex flex-col">
+                <a href="#about" class="mobile-link text-sm font-medium text-gray-300 hover:text-accent-cyan hover:bg-white/5 px-3 py-3 rounded block">
+                    <span class="lang-en">Overview</span><span class="lang-id">Ringkasan</span><span class="lang-zh">概览</span>
+                </a>
+                <a href="#expertise" class="mobile-link text-sm font-medium text-gray-300 hover:text-accent-cyan hover:bg-white/5 px-3 py-3 rounded block">
+                    <span class="lang-en">Architecture</span><span class="lang-id">Arsitektur</span><span class="lang-zh">架构</span>
+                </a>
+                <a href="#projects" class="mobile-link text-sm font-medium text-gray-300 hover:text-accent-cyan hover:bg-white/5 px-3 py-3 rounded block">
+                    <span class="lang-en">Impact Metrics</span><span class="lang-id">Metrik Dampak</span><span class="lang-zh">影响指标</span>
+                </a>
+                <a href="#experience" class="mobile-link text-sm font-medium text-gray-300 hover:text-accent-cyan hover:bg-white/5 px-3 py-3 rounded block">
+                    <span class="lang-en">Timeline</span><span class="lang-id">Linimasa</span><span class="lang-zh">职业经历</span>
+                </a>
+                <a href="#contact" class="mobile-link text-sm font-medium text-accent-cyan hover:bg-white/5 px-3 py-3 rounded block mt-4 border border-accent-cyan/30 text-center font-bold">
+                    <span class="lang-en">Connect</span><span class="lang-id">Hubungi</span><span class="lang-zh">联系我</span>
+                </a>
             </div>
         </div>
     </nav>
 
-    <header class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-dark-900">
-        <!-- 3D Canvas Background -->
+    <header class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden bg-dark-900">
         <div id="canvas-container"></div>
-        
-        <!-- Grid overlay -->
         <div class="absolute inset-0 bg-grid pointer-events-none z-0"></div>
-
-        <!-- Ambient Glows -->
-        <div class="absolute top-[20%] right-[10%] w-[40vw] h-[40vw] bg-accent-cyan/10 rounded-full blur-[150px] pointer-events-none"></div>
-        <div class="absolute bottom-[10%] left-[10%] w-[30vw] h-[30vw] bg-accent-blue/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-[20%] right-[-10%] md:right-[10%] w-[60vw] md:w-[40vw] h-[60vw] md:h-[40vw] bg-accent-cyan/10 rounded-full blur-[100px] md:blur-[150px] pointer-events-none"></div>
+        <div class="absolute bottom-[10%] left-[-10%] md:left-[10%] w-[50vw] md:w-[30vw] h-[50vw] md:h-[30vw] bg-accent-blue/10 rounded-full blur-[100px] md:blur-[120px] pointer-events-none"></div>
         
-        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10 w-full py-16">
-            <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10 w-full">
+            <div class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
                 
-                <!-- Left: Tech-Executive Value Prop -->
                 <div class="lg:col-span-7">
-                    <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 mb-8 backdrop-blur-md reveal">
-                        <span class="relative flex h-2.5 w-2.5">
+                    <div class="inline-flex items-center gap-2 md:gap-3 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 mb-6 md:mb-8 backdrop-blur-md reveal">
+                        <span class="relative flex h-2 w-2 md:h-2.5 md:w-2.5">
                           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-cyan opacity-75"></span>
-                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent-cyan"></span>
+                          <span class="relative inline-flex rounded-full h-full w-full bg-accent-cyan"></span>
                         </span>
-                        <span class="text-accent-cyan text-xs font-bold tracking-[0.2em] uppercase font-display">System-Driven Logistics Leadership</span>
+                        <span class="text-accent-cyan text-[10px] md:text-xs font-bold tracking-[0.1em] md:tracking-[0.2em] uppercase font-display">
+                            <span class="lang-en">System-Driven Logistics Leadership</span>
+                            <span class="lang-id">Kepemimpinan Logistik Berbasis Sistem</span>
+                            <span class="lang-zh">系统驱动的物流领导力</span>
+                        </span>
                     </div>
                     
-                    <h1 class="font-display text-5xl md:text-6xl lg:text-7xl text-white font-semibold leading-[1.1] mb-6 reveal" style="transition-delay: 100ms;">
-                        Architecting <br>
-                        <span class="text-gradient-tech font-bold">Supply Chains.</span><br>
-                        Driving ROI.
+                    <h1 class="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-semibold leading-[1.1] mb-5 md:mb-6 reveal" style="transition-delay: 100ms;">
+                        <div class="lang-en">
+                            Architecting <br>
+                            <span class="text-gradient-tech font-bold">Supply Chains.</span><br>
+                            Driving ROI.
+                        </div>
+                        <div class="lang-id">
+                            Merancang <br>
+                            <span class="text-gradient-tech font-bold">Rantai Pasok.</span><br>
+                            Tingkatkan Profit.
+                        </div>
+                        <div class="lang-zh">
+                            构建 <br>
+                            <span class="text-gradient-tech font-bold">供应链体系。</span><br>
+                            驱动投资回报。
+                        </div>
                     </h1>
                     
-                    <p class="text-lg text-gray-400 font-light leading-relaxed mb-10 reveal max-w-2xl" style="transition-delay: 200ms;">
-                        I am <strong class="text-white font-medium">Abi Habudin</strong>. A hybrid Senior Logistics Manager & Digital Developer. Blending 15+ years of robust operational execution with custom <strong class="text-accent-cyan">TMS/IMS digitalization</strong> to slash costs and automate workflows.
+                    <p class="text-base md:text-lg text-gray-400 font-light leading-relaxed mb-8 md:mb-10 reveal max-w-2xl" style="transition-delay: 200ms;">
+                        <span class="lang-en">
+                            I am <strong class="text-white font-medium">Abi Habudin</strong>. A hybrid Senior Logistics Manager & Digital Developer. Blending 15+ years of robust operational execution with custom <strong class="text-accent-cyan">TMS/IMS digitalization</strong> to slash costs and automate workflows.
+                        </span>
+                        <span class="lang-id">
+                            Saya <strong class="text-white font-medium">Abi Habudin</strong>. Eksekutif Manajer Logistik sekaligus Pengembang Sistem. Memadukan 15+ tahun eksekusi operasional yang solid dengan digitalisasi <strong class="text-accent-cyan">TMS/IMS kustom</strong> untuk memangkas biaya dan mengotomatisasi sistem.
+                        </span>
+                        <span class="lang-zh">
+                            我是 <strong class="text-white font-medium">Abi Habudin</strong>。资深物流经理兼系统开发者。结合 15 年以上的扎实运营经验与 <strong class="text-accent-cyan">定制 TMS/IMS 数字化</strong>能力，大幅降低成本并实现工作流程自动化。
+                        </span>
                     </p>
                     
-                    <div class="flex flex-wrap gap-5 reveal" style="transition-delay: 300ms;">
-                        <a href="#projects" class="group relative px-8 py-4 bg-white text-dark-900 font-display font-bold text-sm uppercase tracking-wider rounded overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(0,240,255,0.4)] transition-all">
-                            <span class="relative z-10 flex items-center gap-2">Explore Metrics <i class="fas fa-chevron-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-4 md:gap-5 reveal" style="transition-delay: 300ms;">
+                        <a href="#projects" class="group relative px-6 md:px-8 py-3.5 md:py-4 bg-white text-dark-900 font-display font-bold text-xs md:text-sm uppercase tracking-wider rounded overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(0,240,255,0.4)] transition-all text-center">
+                            <span class="relative z-10 flex items-center justify-center gap-2">
+                                <span class="lang-en">Explore Metrics</span><span class="lang-id">Lihat Metrik</span><span class="lang-zh">查看指标</span>
+                                <i class="fas fa-chevron-right text-xs transition-transform group-hover:translate-x-1"></i>
+                            </span>
                             <div class="absolute inset-0 h-full w-0 bg-accent-cyan transition-all duration-300 ease-out group-hover:w-full z-0"></div>
                         </a>
-                        <a href="https://drive.google.com/file/d/1Sp1OKrBWz01msuznDl8iUUW_VEl83dhg/view?usp=sharing" target="_blank" class="px-8 py-4 bg-transparent border border-gray-600 text-gray-300 font-display font-medium text-sm tracking-wide rounded hover:bg-white/5 hover:border-accent-cyan transition-colors duration-300 flex items-center gap-2">
-                            <i class="fas fa-download"></i> Download CV
+                        <a href="https://drive.google.com/file/d/1Sp1OKrBWz01msuznDl8iUUW_VEl83dhg/view?usp=sharing" target="_blank" class="px-6 md:px-8 py-3.5 md:py-4 bg-transparent border border-gray-600 text-gray-300 font-display font-medium text-xs md:text-sm tracking-wide rounded hover:bg-white/5 hover:border-accent-cyan transition-colors duration-300 flex items-center justify-center gap-2">
+                            <i class="fas fa-download"></i> 
+                            <span class="lang-en">Download CV</span><span class="lang-id">Unduh CV</span><span class="lang-zh">下载简历</span>
                         </a>
                     </div>
                 </div>
                 
-                <!-- Right: Dashboard HUD Cards (Bento Style) -->
-                <div class="lg:col-span-5 reveal" style="transition-delay: 400ms;">
-                    <div class="grid grid-cols-2 gap-4">
-                        <!-- Card 1: Cost Reduction -->
-                        <div class="glass-card col-span-2 p-6 flex items-center justify-between border-l-4 border-l-accent-cyan">
+                <div class="lg:col-span-5 reveal mt-8 lg:mt-0" style="transition-delay: 400ms;">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="glass-card sm:col-span-2 p-5 md:p-6 flex items-center justify-between border-l-4 border-l-accent-cyan">
                             <div>
-                                <p class="text-gray-400 text-xs font-bold tracking-widest uppercase mb-1">Total Cost Saving</p>
-                                <h3 class="text-3xl font-display font-bold text-white flex items-baseline gap-2">
-                                    IDR 200M <span class="text-accent-cyan text-sm font-medium">/ year</span>
+                                <p class="text-gray-400 text-[10px] md:text-xs font-bold tracking-widest uppercase mb-1">
+                                    <span class="lang-en">Total Cost Saving</span><span class="lang-id">Total Penghematan</span><span class="lang-zh">总成本节约</span>
+                                </p>
+                                <h3 class="text-2xl md:text-3xl font-display font-bold text-white flex items-baseline gap-2">
+                                    IDR 200M <span class="text-accent-cyan text-xs md:text-sm font-medium">/ <span class="lang-en">year</span><span class="lang-id">tahun</span><span class="lang-zh">年</span></span>
                                 </h3>
-                                <p class="text-gray-500 text-sm mt-2"><i class="fas fa-arrow-trend-down text-accent-cyan mr-1"></i> 15% Reduction via Transport Optimization</p>
+                                <p class="text-gray-500 text-xs md:text-sm mt-1 md:mt-2">
+                                    <i class="fas fa-arrow-trend-down text-accent-cyan mr-1"></i> 
+                                    <span class="lang-en">15% Reduction via Transport Optimization</span>
+                                    <span class="lang-id">Pengurangan 15% via Optimasi Transportasi</span>
+                                    <span class="lang-zh">通过运输优化降低 15%</span>
+                                </p>
                             </div>
-                            <div class="w-12 h-12 rounded-full border-2 border-accent-cyan/30 flex items-center justify-center animate-pulse-glow">
-                                <i class="fas fa-chart-pie text-accent-cyan text-xl"></i>
+                            <div class="w-10 h-10 md:w-12 md:h-12 rounded-full border-2 border-accent-cyan/30 flex items-center justify-center animate-pulse-glow flex-shrink-0">
+                                <i class="fas fa-chart-pie text-accent-cyan md:text-xl"></i>
                             </div>
                         </div>
 
-                        <!-- Card 2: OTIF -->
-                        <div class="glass-card p-6 border-b-2 border-b-accent-blue">
-                            <p class="text-gray-400 text-xs font-bold tracking-widest uppercase mb-2">OTIF Boost</p>
-                            <h3 class="text-4xl font-display font-bold text-white mb-2">+20%</h3>
-                            <p class="text-gray-500 text-xs">Delivery performance & route efficiency surge.</p>
+                        <div class="glass-card p-5 md:p-6 border-b-2 border-b-accent-blue">
+                            <p class="text-gray-400 text-[10px] md:text-xs font-bold tracking-widest uppercase mb-2">
+                                <span class="lang-en">OTIF Boost</span><span class="lang-id">Lonjakan OTIF</span><span class="lang-zh">OTIF 提升</span>
+                            </p>
+                            <h3 class="text-3xl md:text-4xl font-display font-bold text-white mb-2">+20%</h3>
+                            <p class="text-gray-500 text-[10px] md:text-xs">
+                                <span class="lang-en">Delivery performance & route efficiency surge.</span>
+                                <span class="lang-id">Peningkatan drastis efisiensi rute & pengiriman.</span>
+                                <span class="lang-zh">交付性能和路线效率大幅提升。</span>
+                            </p>
                         </div>
 
-                        <!-- Card 3: Digital -->
-                        <div class="glass-card p-6 border-b-2 border-b-accent-gold">
-                            <p class="text-gray-400 text-xs font-bold tracking-widest uppercase mb-2">Tech Stack</p>
-                            <h3 class="text-2xl font-display font-bold text-gradient-gold mb-2">IMS/TMS</h3>
-                            <p class="text-gray-500 text-xs">Custom Web App & SAP S/4HANA integrations.</p>
+                        <div class="glass-card p-5 md:p-6 border-b-2 border-b-accent-gold">
+                            <p class="text-gray-400 text-[10px] md:text-xs font-bold tracking-widest uppercase mb-2">
+                                <span class="lang-en">Tech Stack</span><span class="lang-id">Teknologi</span><span class="lang-zh">技术栈</span>
+                            </p>
+                            <h3 class="text-xl md:text-2xl font-display font-bold text-gradient-gold mb-2">IMS/TMS</h3>
+                            <p class="text-gray-500 text-[10px] md:text-xs">
+                                <span class="lang-en">Custom Web App & SAP integrations.</span>
+                                <span class="lang-id">Aplikasi Web Kustom & Integrasi SAP.</span>
+                                <span class="lang-zh">定制 Web 应用与 SAP 集成。</span>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -333,58 +456,77 @@
         </div>
     </header>
 
-    <section id="about" class="py-24 relative bg-dark-900 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-6 lg:px-12">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+    <section id="about" class="py-20 md:py-24 relative bg-dark-900 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
                 <div class="reveal">
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="h-[1px] w-12 bg-accent-cyan"></div>
-                        <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold">Executive Profile</span>
+                    <div class="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
+                        <div class="h-[1px] w-8 md:w-12 bg-accent-cyan"></div>
+                        <span class="text-accent-cyan uppercase tracking-widest text-[10px] md:text-xs font-bold">
+                            <span class="lang-en">Executive Profile</span><span class="lang-id">Profil Eksekutif</span><span class="lang-zh">高管简介</span>
+                        </span>
                     </div>
-                    <h2 class="font-display text-4xl md:text-5xl text-white font-medium leading-tight mb-8">
-                        Operating at the intersection of <br>
-                        <span class="text-gradient-tech font-bold italic">Strategy & Code.</span>
+                    <h2 class="font-display text-3xl sm:text-4xl md:text-5xl text-white font-medium leading-tight mb-6 md:mb-8">
+                        <span class="lang-en">Operating at the intersection of</span>
+                        <span class="lang-id">Beroperasi di titik temu antara</span>
+                        <span class="lang-zh">在以下领域的交汇处运作</span> <br>
+                        <span class="text-gradient-tech font-bold italic">
+                            <span class="lang-en">Strategy & Code.</span><span class="lang-id">Strategi & Teknologi.</span><span class="lang-zh">战略与代码。</span>
+                        </span>
                     </h2>
                     
-                    <div class="glass-card p-6 mb-8 border-l-2 border-l-accent-cyan">
-                        <i class="fas fa-quote-left text-accent-cyan/50 text-2xl mb-4"></i>
-                        <p class="text-lg text-gray-300 font-light leading-relaxed">
-                            "Logistics is no longer just about moving boxes; it's about moving data. I engineer scalable supply chain frameworks that are heavily automated, deeply visible, and highly profitable."
+                    <div class="glass-card p-5 md:p-6 mb-6 md:mb-8 border-l-2 border-l-accent-cyan">
+                        <i class="fas fa-quote-left text-accent-cyan/50 text-xl md:text-2xl mb-3 md:mb-4"></i>
+                        <p class="text-base md:text-lg text-gray-300 font-light leading-relaxed">
+                            <span class="lang-en">"Logistics is no longer just about moving boxes; it's about moving data. I engineer scalable supply chain frameworks that are heavily automated, deeply visible, and highly profitable."</span>
+                            <span class="lang-id">"Logistik bukan lagi sekadar memindahkan barang; ini tentang menggerakkan data. Saya merancang sistem rantai pasok yang sangat terotomatisasi, transparan, dan terbukti menguntungkan."</span>
+                            <span class="lang-zh">“物流不再仅仅是搬运箱子；它是关于数据的流动。我致力于构建高度自动化、高度透明且高利润的可扩展供应链框架。”</span>
                         </p>
                     </div>
                     
                     <p class="text-gray-400 font-light leading-relaxed text-sm">
-                        With a multidisciplinary foundation (Bachelor of Law) and over a decade of leadership at industry giants like <strong class="text-white">Samsung Electronics</strong> and <strong class="text-white">Semen Indonesia Group</strong>, I bring rigorous compliance, aggressive negotiation, and sharp operational oversight. Uniquely, I possess the technical capability to build the digital tools (HTML, JS, Web Apps) required to execute modern supply chain strategies.
+                        <span class="lang-en">
+                            With a multidisciplinary foundation (Bachelor of Law) and over a decade of leadership at industry giants like <strong class="text-white">Samsung Electronics</strong> and <strong class="text-white">Semen Indonesia Group</strong>, I bring rigorous compliance, aggressive negotiation, and sharp operational oversight. Uniquely, I possess the technical capability to build the digital tools (HTML, JS, Web Apps) required to execute modern supply chain strategies.
+                        </span>
+                        <span class="lang-id">
+                            Dengan dasar multidisiplin (Sarjana Hukum) dan belasan tahun kepemimpinan di raksasa industri seperti <strong class="text-white">Samsung Electronics</strong> dan <strong class="text-white">Semen Indonesia Group</strong>, saya membawa tingkat kepatuhan yang ketat, negosiasi agresif, dan pengawasan operasional yang tajam. Secara unik, saya memiliki keahlian teknis untuk membangun sistem digital yang dibutuhkan rantai pasok modern.
+                        </span>
+                        <span class="lang-zh">
+                            凭借跨学科背景（法学学士）以及在三星电子和印尼水泥集团等行业巨头十多年的领导经验，我带来了严格的合规性、积极的谈判能力和敏锐的运营监督。独特的是，我具备构建现代供应链战略所需的数字工具（HTML, JS, Web 应用）的技术能力。
+                        </span>
                     </p>
                 </div>
                 
-                <div class="relative reveal">
-                    <!-- Profile Photo & Tech Stats representation -->
+                <div class="relative reveal mt-8 lg:mt-0">
                     <div class="aspect-square rounded-2xl glass-card flex flex-col items-center justify-center overflow-hidden group relative p-6">
-                        <!-- Background Accent -->
                         <div class="absolute inset-0 bg-gradient-to-br from-accent-cyan/5 to-accent-blue/10"></div>
                         <div class="absolute inset-0 bg-[url('https://placehold.co/600x600/1C2541/00F0FF?text=+')] bg-cover bg-center opacity-5 mix-blend-overlay"></div>
                         
-                        <!-- Glowing Profile Picture -->
-                        <div class="relative z-20 w-32 h-32 md:w-40 md:h-40 rounded-full p-1 bg-gradient-to-tr from-accent-cyan to-accent-blue mb-8 shadow-[0_0_30px_rgba(0,240,255,0.2)] group-hover:shadow-[0_0_40px_rgba(0,240,255,0.5)] group-hover:scale-105 transition-all duration-500">
+                        <div class="relative z-20 w-28 h-28 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full p-1 bg-gradient-to-tr from-accent-cyan to-accent-blue mb-6 md:mb-8 shadow-[0_0_30px_rgba(0,240,255,0.2)] group-hover:shadow-[0_0_40px_rgba(0,240,255,0.5)] group-hover:scale-105 transition-all duration-500">
                             <div class="w-full h-full rounded-full overflow-hidden bg-dark-900 border-2 border-dark-900">
                                 <img src="https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA" alt="Abi Habudin" class="w-full h-full object-cover">
                             </div>
-                            <!-- Small pulsing dot indicating online/active status -->
-                            <span class="absolute bottom-2 right-2 flex h-4 w-4">
+                            <span class="absolute bottom-2 right-2 flex h-3 w-3 md:h-4 md:w-4">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-4 w-4 bg-green-500 border-2 border-dark-900"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 md:h-4 md:w-4 bg-green-500 border-2 border-dark-900"></span>
                             </span>
                         </div>
                         
-                        <div class="relative z-10 w-full">
-                            <div class="grid grid-cols-2 gap-3">
+                        <div class="relative z-10 w-full px-2 sm:px-4">
+                            <div class="grid grid-cols-2 gap-2 sm:gap-3">
                                 <div class="bg-dark-800/80 p-3 md:p-4 border border-white/5 rounded-lg text-left backdrop-blur animate-float">
+                                    <div class="text-accent-cyan mb-1 md:mb-2 text-sm md:text-base"><i class="fas fa-boxes-stacked"></i></div>
+                                    <div class="text-white font-display font-bold text-lg md:text-xl">15+</div>
+                                    <div class="text-gray-500 text-[9px] md:text-xs uppercase">
+                                        <span class="lang-en">Years Exp.</span><span class="lang-id">Tahun Pengalaman</span><span class="lang-zh">年经验</span>
+                                    </div>
                                 </div>
-                                <div class="bg-dark-800/80 p-4 border border-white/5 rounded-lg text-left backdrop-blur animate-float" style="animation-delay: 3s;">
-                                    <div class="text-green-400 mb-2"><i class="fas fa-shield-check"></i></div>
-                                    <div class="text-white font-display font-bold text-xl">100%</div>
-                                    <div class="text-gray-500 text-xs uppercase">Stock Acc.</div>
+                                <div class="bg-dark-800/80 p-3 md:p-4 border border-white/5 rounded-lg text-left backdrop-blur animate-float" style="animation-delay: 3s;">
+                                    <div class="text-green-400 mb-1 md:mb-2 text-sm md:text-base"><i class="fas fa-shield-check"></i></div>
+                                    <div class="text-white font-display font-bold text-lg md:text-xl">100%</div>
+                                    <div class="text-gray-500 text-[9px] md:text-xs uppercase">
+                                        <span class="lang-en">Stock Acc.</span><span class="lang-id">Akurasi Stok</span><span class="lang-zh">库存准确率</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -394,97 +536,156 @@
         </div>
     </section>
 
-    <section id="expertise" class="py-24 relative bg-dark-800/30 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-6 lg:px-12">
-            <div class="text-center mb-20 reveal">
-                <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold block mb-3">Core Architecture</span>
-                <h2 class="font-display text-3xl md:text-5xl text-white font-medium">Systemic Capabilities</h2>
+    <section id="expertise" class="py-20 md:py-24 relative bg-dark-800/30 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+            <div class="text-center mb-12 md:mb-20 reveal">
+                <span class="text-accent-cyan uppercase tracking-widest text-[10px] md:text-xs font-bold block mb-2 md:mb-3">
+                    <span class="lang-en">Core Architecture</span><span class="lang-id">Arsitektur Inti</span><span class="lang-zh">核心架构</span>
+                </span>
+                <h2 class="font-display text-3xl md:text-5xl text-white font-medium">
+                    <span class="lang-en">Systemic Capabilities</span><span class="lang-id">Kapabilitas Sistemik</span><span class="lang-zh">系统能力</span>
+                </h2>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Node 1 -->
-                <div class="glass-card p-8 group reveal">
-                    <div class="w-14 h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-6 group-hover:border-accent-cyan transition-colors">
-                        <i class="fas fa-route text-2xl text-accent-cyan"></i>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Skill Card 1 -->
+                <div class="glass-card p-6 md:p-8 group reveal">
+                    <div class="w-12 h-12 md:w-14 md:h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-5 md:mb-6 group-hover:border-accent-cyan transition-colors">
+                        <i class="fas fa-route text-xl md:text-2xl text-accent-cyan"></i>
                     </div>
-                    <h3 class="font-display font-bold text-xl text-white mb-4">Operations & Distribution</h3>
-                    <ul class="space-y-3 text-gray-400 font-light text-sm">
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> Transport & Fleet Optimization</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> 3PL & Vendor Negotiation</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> Cost Reduction Architectures</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> OTIF & Lead Time Slashing</li>
+                    <h3 class="font-display font-bold text-lg md:text-xl text-white mb-3 md:mb-4">
+                        <span class="lang-en">Operations & Distribution</span>
+                        <span class="lang-id">Operasi & Distribusi</span>
+                        <span class="lang-zh">运营与分销</span>
+                    </h3>
+                    <ul class="space-y-2 md:space-y-3 text-gray-400 font-light text-xs md:text-sm">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">Transport & Fleet Optimization</span><span class="lang-id">Optimasi Transportasi Armada</span><span class="lang-zh">运输与车队优化</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">3PL & Vendor Negotiation</span><span class="lang-id">Negosiasi 3PL & Vendor</span><span class="lang-zh">第三方物流与供应商谈判</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">Cost Reduction Architectures</span><span class="lang-id">Arsitektur Pengurangan Biaya</span><span class="lang-zh">降本架构设计</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">OTIF & Lead Time Slashing</span><span class="lang-id">Peningkatan OTIF & Pemangkasan Lead Time</span><span class="lang-zh">OTIF 提升与交货期缩短</span>
+                        </li>
                     </ul>
                 </div>
 
-                <!-- Node 2 -->
-                <div class="glass-card p-8 group reveal" style="transition-delay: 100ms;">
-                    <div class="w-14 h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-6 group-hover:border-accent-blue transition-colors">
-                        <i class="fas fa-code-branch text-2xl text-accent-blue"></i>
+                <!-- Skill Card 2 -->
+                <div class="glass-card p-6 md:p-8 group reveal" style="transition-delay: 100ms;">
+                    <div class="w-12 h-12 md:w-14 md:h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-5 md:mb-6 group-hover:border-accent-blue transition-colors">
+                        <i class="fas fa-code-branch text-xl md:text-2xl text-accent-blue"></i>
                     </div>
-                    <h3 class="font-display font-bold text-xl text-white mb-4">Digital Transformation</h3>
-                    <ul class="space-y-3 text-gray-400 font-light text-sm">
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> IMS & TMS Full-Stack Dev</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> SAP S/4HANA (MM Module)</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> Smart ERP Mobile (Multi-BIN)</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> Dashboarding & Automation</li>
+                    <h3 class="font-display font-bold text-lg md:text-xl text-white mb-3 md:mb-4">
+                        <span class="lang-en">Digital Transformation</span>
+                        <span class="lang-id">Transformasi Digital</span>
+                        <span class="lang-zh">数字化转型</span>
+                    </h3>
+                    <ul class="space-y-2 md:space-y-3 text-gray-400 font-light text-xs md:text-sm">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">IMS & TMS Full-Stack Dev</span><span class="lang-id">Pengembangan Full-Stack IMS/TMS</span><span class="lang-zh">IMS & TMS 全栈开发</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">SAP S/4HANA (MM Module)</span><span class="lang-id">SAP S/4HANA (Modul MM)</span><span class="lang-zh">SAP S/4HANA (MM 模块)</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">Smart ERP Mobile (Multi-BIN)</span><span class="lang-id">Smart ERP Mobile (Multi-BIN)</span><span class="lang-zh">智能 ERP 移动版 (Multi-BIN系统)</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">Dashboarding & Automation</span><span class="lang-id">Pembuatan Dashboard & Otomatisasi</span><span class="lang-zh">仪表盘与自动化</span>
+                        </li>
                     </ul>
                 </div>
 
-                <!-- Node 3 -->
-                <div class="glass-card p-8 group reveal" style="transition-delay: 200ms;">
-                    <div class="w-14 h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-6 group-hover:border-accent-gold transition-colors">
-                        <i class="fas fa-users-gear text-2xl text-accent-gold"></i>
+                <!-- Skill Card 3 -->
+                <div class="glass-card p-6 md:p-8 group reveal md:col-span-2 lg:col-span-1" style="transition-delay: 200ms;">
+                    <div class="w-12 h-12 md:w-14 md:h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-5 md:mb-6 group-hover:border-accent-gold transition-colors">
+                        <i class="fas fa-users-gear text-xl md:text-2xl text-accent-gold"></i>
                     </div>
-                    <h3 class="font-display font-bold text-xl text-white mb-4">Strategic Leadership</h3>
-                    <ul class="space-y-3 text-gray-400 font-light text-sm">
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> E2E SOP Development</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> Cross-functional Coordination</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> Risk Mitigation & Compliance</li>
-                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> ISO 9001 Standards Execution</li>
+                    <h3 class="font-display font-bold text-lg md:text-xl text-white mb-3 md:mb-4">
+                        <span class="lang-en">Strategic Leadership</span>
+                        <span class="lang-id">Kepemimpinan Strategis</span>
+                        <span class="lang-zh">战略领导力</span>
+                    </h3>
+                    <ul class="space-y-2 md:space-y-3 text-gray-400 font-light text-xs md:text-sm">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">E2E SOP Development</span><span class="lang-id">Pengembangan SOP E2E</span><span class="lang-zh">端到端 SOP 制定</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">Cross-functional Coordination</span><span class="lang-id">Koordinasi Lintas Fungsi</span><span class="lang-zh">跨部门协调</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">Risk Mitigation & Compliance</span><span class="lang-id">Mitigasi Risiko & Kepatuhan</span><span class="lang-zh">风险缓解与合规</span>
+                        </li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-2 md:mr-3 text-[10px] md:text-xs"></i> 
+                            <span class="lang-en">ISO 9001 Standards Execution</span><span class="lang-id">Eksekusi Standar ISO 9001</span><span class="lang-zh">ISO 9001 标准执行</span>
+                        </li>
                     </ul>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="projects" class="py-24 relative bg-dark-900">
-        <div class="max-w-7xl mx-auto px-6 lg:px-12">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 reveal">
+    <section id="projects" class="py-20 md:py-24 relative bg-dark-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 reveal">
                 <div>
-                    <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold block mb-3">Track Record</span>
-                    <h2 class="font-display text-3xl md:text-5xl text-white font-medium">Proven Impact Metrics</h2>
+                    <span class="text-accent-cyan uppercase tracking-widest text-[10px] md:text-xs font-bold block mb-2 md:mb-3">
+                        <span class="lang-en">Track Record</span><span class="lang-id">Rekam Jejak</span><span class="lang-zh">过往业绩</span>
+                    </span>
+                    <h2 class="font-display text-3xl md:text-5xl text-white font-medium">
+                        <span class="lang-en">Proven Impact Metrics</span><span class="lang-id">Metrik Dampak Terbukti</span><span class="lang-zh">经过验证的指标</span>
+                    </h2>
                 </div>
             </div>
 
-            <div class="space-y-6">
-                <!-- High Impact Project 1 -->
-                <div class="glass-card p-0 overflow-hidden reveal mb-6">
+            <div class="space-y-6 md:space-y-8">
+                <!-- Project 1 -->
+                <div class="glass-card p-0 overflow-hidden reveal">
                     <div class="grid lg:grid-cols-3">
-                        <div class="bg-dark-800 p-8 lg:p-10 flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-10 -top-10 text-[150px] text-white/[0.02] font-display font-bold">01</div>
-                            <span class="inline-block px-3 py-1 bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/20 rounded text-xs font-bold w-max mb-6">2025 • DIGITAL INITIATIVE</span>
-                            <h3 class="font-display text-2xl font-bold text-white mb-4">Digital Logistics & Warehouse Transformation</h3>
-                            <div class="text-4xl font-display font-bold text-gradient-tech mb-2">Automated E2E</div>
-                            <p class="text-gray-500 text-sm">Eliminated manual workflows.</p>
+                        <div class="bg-dark-800 p-6 md:p-8 lg:p-10 flex flex-col justify-center relative overflow-hidden">
+                            <div class="absolute -right-5 md:-right-10 -top-5 md:-top-10 text-[100px] md:text-[150px] text-white/[0.02] font-display font-bold">01</div>
+                            <span class="inline-block px-3 py-1 bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/20 rounded text-[10px] md:text-xs font-bold w-max mb-4 md:mb-6">
+                                2025 • <span class="lang-en">DIGITAL INITIATIVE</span><span class="lang-id">INISIATIF DIGITAL</span><span class="lang-zh">数字化倡议</span>
+                            </span>
+                            <h3 class="font-display text-xl md:text-2xl font-bold text-white mb-3 md:mb-4 relative z-10">
+                                <span class="lang-en">Digital Logistics & Warehouse Transformation</span>
+                                <span class="lang-id">Transformasi Digital Logistik & Gudang</span>
+                                <span class="lang-zh">数字物流与仓库转型</span>
+                            </h3>
+                            <div class="text-3xl md:text-4xl font-display font-bold text-gradient-tech mb-2 relative z-10">
+                                <span class="lang-en">Automated E2E</span><span class="lang-id">Otomatisasi E2E</span><span class="lang-zh">自动化端到端</span>
+                            </div>
+                            <p class="text-gray-500 text-xs md:text-sm relative z-10">
+                                <span class="lang-en">Eliminated manual workflows.</span><span class="lang-id">Menghilangkan sistem manual seutuhnya.</span><span class="lang-zh">消除手动工作流程。</span>
+                            </p>
                         </div>
-                        <div class="lg:col-span-2 p-8 lg:p-10">
-                            <p class="text-gray-300 font-light mb-8 leading-relaxed">
-                                Self-developed and deployed comprehensive web-based IMS & TMS systems. Dramatically improved operational visibility, forcing data-driven decision-making across the entire logistics chain.
+                        <div class="lg:col-span-2 p-6 md:p-8 lg:p-10">
+                            <p class="text-gray-300 font-light mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+                                <span class="lang-en">Self-developed and deployed comprehensive web-based IMS & TMS systems. Dramatically improved operational visibility, forcing data-driven decision-making across the entire logistics chain.</span>
+                                <span class="lang-id">Mengembangkan dan menerapkan sistem IMS & TMS berbasis web secara mandiri. Meningkatkan visibilitas operasional secara drastis, memfasilitasi pengambilan keputusan berbasis data di seluruh rantai logistik.</span>
+                                <span class="lang-zh">自主开发并部署了全面的基于 Web 的 IMS & TMS 系统。大幅提高了操作可视性，推动了整个物流链的数据驱动决策。</span>
                             </p>
                             
-                            <div class="grid grid-cols-2 gap-6 mb-8 border-t border-white/5 pt-6">
+                            <div class="grid grid-cols-2 gap-4 md:gap-6 pt-4 md:pt-6 border-t border-white/5">
                                 <div>
-                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Technologies</span>
-                                    <div class="flex gap-2">
-                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-orange-500"><i class="fab fa-html5"></i></span>
-                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-yellow-400"><i class="fab fa-js"></i></span>
-                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-blue-400"><i class="fas fa-database"></i></span>
+                                    <span class="block text-gray-500 text-[10px] md:text-xs font-bold uppercase mb-2">
+                                        <span class="lang-en">Technologies</span><span class="lang-id">Teknologi</span><span class="lang-zh">技术</span>
+                                    </span>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="w-7 h-7 md:w-8 md:h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-orange-500"><i class="fab fa-html5 text-xs md:text-base"></i></span>
+                                        <span class="w-7 h-7 md:w-8 md:h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-yellow-400"><i class="fab fa-js text-xs md:text-base"></i></span>
+                                        <span class="w-7 h-7 md:w-8 md:h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-blue-400"><i class="fas fa-database text-xs md:text-base"></i></span>
                                     </div>
                                 </div>
                                 <div>
-                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Live Demo</span>
-                                    <a href="https://my-scm.github.io/SPJ-MKI/" target="_blank" class="text-accent-cyan hover:text-white transition-colors text-sm font-medium flex items-center gap-2">
-                                        Launch App <i class="fas fa-external-link-alt text-xs"></i>
+                                    <span class="block text-gray-500 text-[10px] md:text-xs font-bold uppercase mb-2">Live Demo</span>
+                                    <a href="https://my-scm.github.io/SPJ-MKI/" target="_blank" class="text-accent-cyan hover:text-white transition-colors text-xs md:text-sm font-medium flex items-center gap-1 md:gap-2 inline-flex">
+                                        <span class="lang-en">Launch App</span><span class="lang-id">Buka Aplikasi</span><span class="lang-zh">启动应用</span> 
+                                        <i class="fas fa-external-link-alt text-[10px] md:text-xs"></i>
                                     </a>
                                 </div>
                             </div>
@@ -492,34 +693,51 @@
                     </div>
                 </div>
 
-                <!-- High Impact Project 2: Executive Dashboard -->
-                <div class="glass-card p-0 overflow-hidden reveal" style="transition-delay: 150ms;">
+                <!-- Project 2 -->
+                <div class="glass-card p-0 overflow-hidden reveal" style="transition-delay: 100ms;">
                     <div class="grid lg:grid-cols-3">
-                        <div class="bg-dark-800 p-8 lg:p-10 flex flex-col justify-center relative overflow-hidden">
-                            <div class="absolute -right-10 -top-10 text-[150px] text-white/[0.02] font-display font-bold">02</div>
-                            <span class="inline-block px-3 py-1 bg-accent-blue/10 text-accent-blue border border-accent-blue/20 rounded text-xs font-bold w-max mb-6">2026 • ANALYTICS PLATFORM</span>
-                            <h3 class="font-display text-2xl font-bold text-white mb-4">Executive Logistics Dashboard</h3>
-                            <div class="text-4xl font-display font-bold text-gradient-tech mb-2">Real-Time Data</div>
-                            <p class="text-gray-500 text-sm">Actionable insights at a glance.</p>
+                        <div class="bg-dark-800 p-6 md:p-8 lg:p-10 flex flex-col justify-center relative overflow-hidden">
+                            <div class="absolute -right-5 md:-right-10 -top-5 md:-top-10 text-[100px] md:text-[150px] text-white/[0.02] font-display font-bold">02</div>
+                            <span class="inline-block px-3 py-1 bg-accent-blue/10 text-accent-blue border border-accent-blue/20 rounded text-[10px] md:text-xs font-bold w-max mb-4 md:mb-6">
+                                2026 • <span class="lang-en">ANALYTICS PLATFORM</span><span class="lang-id">PLATFORM ANALITIK</span><span class="lang-zh">分析平台</span>
+                            </span>
+                            <h3 class="font-display text-xl md:text-2xl font-bold text-white mb-3 md:mb-4 relative z-10">
+                                <span class="lang-en">Executive Logistics Dashboard</span>
+                                <span class="lang-id">Dashboard Logistik Eksekutif</span>
+                                <span class="lang-zh">高管物流仪表盘</span>
+                            </h3>
+                            <div class="text-3xl md:text-4xl font-display font-bold text-gradient-tech mb-2 relative z-10">
+                                <span class="lang-en">Real-Time Data</span><span class="lang-id">Data Real-Time</span><span class="lang-zh">实时数据</span>
+                            </div>
+                            <p class="text-gray-500 text-xs md:text-sm relative z-10">
+                                <span class="lang-en">Actionable insights at a glance.</span>
+                                <span class="lang-id">Wawasan analitik komprehensif.</span>
+                                <span class="lang-zh">洞察数据一目了然。</span>
+                            </p>
                         </div>
-                        <div class="lg:col-span-2 p-8 lg:p-10">
-                            <p class="text-gray-300 font-light mb-8 leading-relaxed">
-                                Engineered an interactive analytics dashboard providing comprehensive visibility into supply chain KPIs. Features real-time tracking, performance metrics, and actionable data visualization to drive strategic executive decisions.
+                        <div class="lg:col-span-2 p-6 md:p-8 lg:p-10">
+                            <p class="text-gray-300 font-light mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+                                <span class="lang-en">Engineered an interactive analytics dashboard providing comprehensive visibility into supply chain KPIs. Features real-time tracking, performance metrics, and actionable data visualization to drive strategic executive decisions.</span>
+                                <span class="lang-id">Merancang dashboard analitik interaktif yang memberikan visibilitas penuh ke KPI rantai pasok. Dilengkapi pelacakan real-time dan visualisasi data yang mendalam untuk mendorong keputusan eksekutif yang strategis.</span>
+                                <span class="lang-zh">设计了交互式分析仪表盘，提供供应链 KPI 的全面可见性。功能包括实时跟踪、绩效指标和可操作的数据可视化，以推动战略性的高管决策。</span>
                             </p>
                             
-                            <div class="grid grid-cols-2 gap-6 mb-8 border-t border-white/5 pt-6">
+                            <div class="grid grid-cols-2 gap-4 md:gap-6 pt-4 md:pt-6 border-t border-white/5">
                                 <div>
-                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Technologies</span>
-                                    <div class="flex gap-2">
-                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-orange-500"><i class="fab fa-html5"></i></span>
-                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-yellow-400"><i class="fab fa-js"></i></span>
-                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-green-400"><i class="fas fa-chart-line"></i></span>
+                                    <span class="block text-gray-500 text-[10px] md:text-xs font-bold uppercase mb-2">
+                                        <span class="lang-en">Technologies</span><span class="lang-id">Teknologi</span><span class="lang-zh">技术</span>
+                                    </span>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="w-7 h-7 md:w-8 md:h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-orange-500"><i class="fab fa-html5 text-xs md:text-base"></i></span>
+                                        <span class="w-7 h-7 md:w-8 md:h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-yellow-400"><i class="fab fa-js text-xs md:text-base"></i></span>
+                                        <span class="w-7 h-7 md:w-8 md:h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-green-400"><i class="fas fa-chart-line text-xs md:text-base"></i></span>
                                     </div>
                                 </div>
                                 <div>
-                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Live Demo</span>
-                                    <a href="https://my-scm.github.io/Logistik_Dashboard/" target="_blank" class="text-accent-blue hover:text-white transition-colors text-sm font-medium flex items-center gap-2">
-                                        Launch Dashboard <i class="fas fa-external-link-alt text-xs"></i>
+                                    <span class="block text-gray-500 text-[10px] md:text-xs font-bold uppercase mb-2">Live Demo</span>
+                                    <a href="https://my-scm.github.io/Logistik_Dashboard/" target="_blank" class="text-accent-blue hover:text-white transition-colors text-xs md:text-sm font-medium flex items-center gap-1 md:gap-2 inline-flex">
+                                        <span class="lang-en">Launch Dashboard</span><span class="lang-id">Buka Dashboard</span><span class="lang-zh">启动仪表盘</span> 
+                                        <i class="fas fa-external-link-alt text-[10px] md:text-xs"></i>
                                     </a>
                                 </div>
                             </div>
@@ -527,31 +745,58 @@
                     </div>
                 </div>
 
-                <!-- Data Grid for other metrics -->
-                <div class="grid md:grid-cols-2 gap-6 mt-6">
-                    <h4 class="font-display text-lg text-white font-bold mb-6 flex items-center gap-2">
-                        <i class="fas fa-terminal text-accent-cyan text-sm"></i> Operational Action Logs
+                <!-- Minor Projects List -->
+                <div class="grid md:grid-cols-2 gap-6 mt-8 md:mt-10 reveal">
+                    <h4 class="font-display text-base md:text-lg text-white font-bold mb-4 md:mb-6 flex items-center gap-2">
+                        <i class="fas fa-terminal text-accent-cyan text-xs md:text-sm"></i> 
+                        <span class="lang-en">Operational Action Logs</span>
+                        <span class="lang-id">Log Aksi Operasional</span>
+                        <span class="lang-zh">运营操作日志</span>
                     </h4>
-                    <div class="space-y-4">
-                        <div class="flex gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
-                            <span class="text-accent-cyan font-mono text-xs mt-1 shrink-0">[2019]</span>
+                    <div class="space-y-3 md:space-y-4 md:col-span-2 lg:col-span-1">
+                        <div class="flex gap-3 md:gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
+                            <span class="text-accent-cyan font-mono text-[10px] md:text-xs mt-1 shrink-0">[2019]</span>
                             <div>
-                                <h5 class="text-white text-sm font-medium">New HHP Warehouse Automation</h5>
-                                <p class="text-gray-400 text-xs mt-1">Reduced handling time by 25%. Increased productivity by 20% via material handling strategy.</p>
+                                <h5 class="text-white text-xs md:text-sm font-medium">
+                                    <span class="lang-en">New HHP Warehouse Automation</span>
+                                    <span class="lang-id">Otomatisasi Gudang HHP</span>
+                                    <span class="lang-zh">新 HHP 仓库自动化</span>
+                                </h5>
+                                <p class="text-gray-400 text-[10px] md:text-xs mt-1">
+                                    <span class="lang-en">Reduced handling time by 25%. Increased productivity by 20% via material handling strategy.</span>
+                                    <span class="lang-id">Mengurangi waktu penanganan 25%. Meningkatkan produktivitas 20% via strategi pergerakan material.</span>
+                                    <span class="lang-zh">减少 25% 的处理时间。通过物料搬运策略提高 20% 的生产力。</span>
+                                </p>
                             </div>
                         </div>
-                        <div class="flex gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
-                            <span class="text-accent-cyan font-mono text-xs mt-1 shrink-0">[2018]</span>
+                        <div class="flex gap-3 md:gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
+                            <span class="text-accent-cyan font-mono text-[10px] md:text-xs mt-1 shrink-0">[2018]</span>
                             <div>
-                                <h5 class="text-white text-sm font-medium">RM Tracking System Deployment</h5>
-                                <p class="text-gray-400 text-xs mt-1">Barcode integration slashed inventory loss by 40% (Savings: IDR 100M/Year).</p>
+                                <h5 class="text-white text-xs md:text-sm font-medium">
+                                    <span class="lang-en">RM Tracking System Deployment</span>
+                                    <span class="lang-id">Implementasi Tracking Sistem RM</span>
+                                    <span class="lang-zh">原材料跟踪系统部署</span>
+                                </h5>
+                                <p class="text-gray-400 text-[10px] md:text-xs mt-1">
+                                    <span class="lang-en">Barcode integration slashed inventory loss by 40% (Savings: IDR 100M/Year).</span>
+                                    <span class="lang-id">Integrasi barcode memangkas kehilangan inventaris sebesar 40% (Hemat: IDR 100Jt/Tahun).</span>
+                                    <span class="lang-zh">条形码集成将库存损失减少 40% (每年节省 1 亿印尼盾)。</span>
+                                </p>
                             </div>
                         </div>
-                        <div class="flex gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
-                            <span class="text-accent-cyan font-mono text-xs mt-1 shrink-0">[2017]</span>
+                        <div class="flex gap-3 md:gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
+                            <span class="text-accent-cyan font-mono text-[10px] md:text-xs mt-1 shrink-0">[2017]</span>
                             <div>
-                                <h5 class="text-white text-sm font-medium">Obsolete Stock Purge</h5>
-                                <p class="text-gray-400 text-xs mt-1">VMI implementation reduced obsolete stock by 35%. Freed IDR 300M in working capital.</p>
+                                <h5 class="text-white text-xs md:text-sm font-medium">
+                                    <span class="lang-en">Obsolete Stock Purge</span>
+                                    <span class="lang-id">Pembersihan Stok Usang</span>
+                                    <span class="lang-zh">呆滞库存清理</span>
+                                </h5>
+                                <p class="text-gray-400 text-[10px] md:text-xs mt-1">
+                                    <span class="lang-en">VMI implementation reduced obsolete stock by 35%. Freed IDR 300M in working capital.</span>
+                                    <span class="lang-id">Implementasi VMI menekan stok usang sebesar 35%. Membebaskan modal kerja IDR 300 Juta.</span>
+                                    <span class="lang-zh">VMI 实施使呆滞库存减少 35%。释放 3 亿印尼盾的营运资金。</span>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -561,133 +806,204 @@
         </div>
     </section>
 
-    <section id="experience" class="py-24 relative bg-dark-800/50 border-t border-white/5 overflow-hidden">
+    <section id="experience" class="py-20 md:py-24 relative bg-dark-800/50 border-t border-white/5 overflow-hidden">
         <div class="absolute right-0 top-0 w-1/3 h-full bg-gradient-to-l from-accent-cyan/5 to-transparent pointer-events-none"></div>
         
-        <div class="max-w-4xl mx-auto px-6 lg:px-12 relative z-10">
-            <div class="text-center mb-20 reveal">
-                <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold block mb-3">Career Hierarchy</span>
-                <h2 class="font-display text-3xl md:text-5xl text-white font-medium">Professional Timeline</h2>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
+            <div class="text-center mb-16 md:mb-20 reveal">
+                <span class="text-accent-cyan uppercase tracking-widest text-[10px] md:text-xs font-bold block mb-2 md:mb-3">
+                    <span class="lang-en">Career Hierarchy</span><span class="lang-id">Hierarki Karir</span><span class="lang-zh">职业层级</span>
+                </span>
+                <h2 class="font-display text-3xl md:text-5xl text-white font-medium">
+                    <span class="lang-en">Professional Timeline</span><span class="lang-id">Linimasa Profesional</span><span class="lang-zh">职业时间表</span>
+                </h2>
             </div>
 
-            <div class="relative border-l border-white/10 ml-4 md:ml-0 md:border-none space-y-16">
+            <div id="timeline-container" class="relative md:ml-0 space-y-12 md:space-y-16 py-8">
+                <!-- Glowing Laser Lines (Desktop & Mobile) -->
+                <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 top-0 bottom-0 w-[2px] bg-white/10 -z-10 rounded-full overflow-hidden">
+                    <div id="timeline-progress-desktop" class="w-full bg-gradient-to-b from-accent-cyan via-accent-blue to-accent-cyan shadow-[0_0_15px_#00F0FF] timeline-progress-bar rounded-full"></div>
+                </div>
+                <div class="md:hidden absolute left-[7px] top-0 bottom-0 w-[2px] bg-white/10 -z-10 rounded-full overflow-hidden">
+                    <div id="timeline-progress-mobile" class="w-full bg-gradient-to-b from-accent-cyan via-accent-blue to-accent-cyan shadow-[0_0_15px_#00F0FF] timeline-progress-bar rounded-full"></div>
+                </div>
+                
                 <!-- Job 1 -->
-                <div class="relative pl-10 md:pl-0 reveal">
+                <div class="timeline-row relative pl-8 md:pl-0">
                     <div class="md:flex items-center justify-between">
-                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-accent-cyan rounded-full shadow-[0_0_15px_#00F0FF]"></div>
+                        <!-- Futuristic Nodes -->
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-dark-900 border-2 border-accent-cyan rounded-full timeline-node z-10"></div>
+                        <div class="md:hidden absolute left-0 top-1.5 w-4 h-4 bg-dark-900 border-2 border-accent-cyan rounded-full timeline-node z-10"></div>
                         
-                        <div class="md:w-[45%] md:text-right md:pr-12 mb-4 md:mb-0">
-                            <h3 class="text-xl font-display text-white font-bold">Assistant Manager Supply Chain</h3>
-                            <div class="text-accent-cyan text-sm font-medium mt-1">PT Mitra Kiara Indonesia (SIG)</div>
-                            <div class="text-gray-500 text-xs mt-2 font-mono">2022 - PRESENT | BOGOR</div>
+                        <div class="md:w-[45%] md:text-right md:pr-12 mb-3 md:mb-0 timeline-content-mobile md:timeline-content-left">
+                            <h3 class="text-lg md:text-xl font-display text-white font-bold">
+                                <span class="lang-en">Assistant Manager Supply Chain</span>
+                                <span class="lang-id">Asisten Manajer Supply Chain</span>
+                                <span class="lang-zh">供应链副经理</span>
+                            </h3>
+                            <div class="text-accent-cyan text-xs md:text-sm font-medium mt-1">PT Mitra Kiara Indonesia (SIG)</div>
+                            <div class="inline-block mt-2 px-2 py-1 bg-white/5 border border-white/10 rounded text-gray-400 text-[10px] md:text-xs font-mono">2022 - PRESENT | BOGOR</div>
                         </div>
-                        <div class="md:w-[45%] md:pl-12">
-                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
-                                Orchestrating distribution flow. Cut transport costs 15%. Spiked OTIF. Tightened vendor SLA compliances.
+                        <div class="md:w-[45%] md:pl-12 timeline-content-mobile md:timeline-content-right">
+                            <div class="glass-card p-4 md:p-5 text-xs md:text-sm text-gray-400 font-light hover:border-accent-cyan/50 transition-colors">
+                                <span class="lang-en">Orchestrating distribution flow. Cut transport costs 15%. Spiked OTIF. Tightened vendor SLA compliances.</span>
+                                <span class="lang-id">Mengorkestrasi alur distribusi. Menekan biaya pengiriman 15%. Melambungkan angka OTIF. Memperketat kepatuhan SLA vendor.</span>
+                                <span class="lang-zh">协调分销流程。运输成本降低 15%。大幅提升 OTIF。加强供应商 SLA 合规性。</span>
                             </div>
                         </div>
                     </div>
-                    <div class="md:hidden absolute left-[-5px] top-1.5 w-3 h-3 bg-accent-cyan rounded-full shadow-[0_0_10px_#00F0FF]"></div>
                 </div>
 
                 <!-- Job 2 -->
-                <div class="relative pl-10 md:pl-0 reveal">
+                <div class="timeline-row relative pl-8 md:pl-0">
                     <div class="md:flex items-center justify-between flex-row-reverse">
-                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-3 h-3 bg-dark-700 border-2 border-gray-400 rounded-full"></div>
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-dark-900 border-2 border-gray-400 rounded-full timeline-node z-10"></div>
+                        <div class="md:hidden absolute left-0 top-1.5 w-4 h-4 bg-dark-900 border-2 border-gray-400 rounded-full timeline-node z-10"></div>
                         
-                        <div class="md:w-[45%] md:pl-12 mb-4 md:mb-0">
-                            <h3 class="text-xl font-display text-white font-bold">Supply Chain Analyst</h3>
-                            <div class="text-gray-300 text-sm font-medium mt-1">PT Mitra Kiara Indonesia</div>
-                            <div class="text-gray-500 text-xs mt-2 font-mono">2021 - 2022 | BOGOR</div>
+                        <div class="md:w-[45%] md:pl-12 mb-3 md:mb-0 timeline-content-mobile md:timeline-content-right">
+                            <h3 class="text-lg md:text-xl font-display text-white font-bold">
+                                <span class="lang-en">Supply Chain Analyst</span>
+                                <span class="lang-id">Analis Supply Chain</span>
+                                <span class="lang-zh">供应链分析师</span>
+                            </h3>
+                            <div class="text-gray-300 text-xs md:text-sm font-medium mt-1">PT Mitra Kiara Indonesia (SIG)</div>
+                            <div class="inline-block mt-2 px-2 py-1 bg-white/5 border border-white/10 rounded text-gray-400 text-[10px] md:text-xs font-mono">2021 - 2022 | BOGOR</div>
                         </div>
-                        <div class="md:w-[45%] md:pr-12 md:text-right">
-                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
-                                Data-driven bottleneck resolution. Powered a 20% on-time delivery boost via deep-dive systemic analysis.
+                        <div class="md:w-[45%] md:pr-12 md:text-right timeline-content-mobile md:timeline-content-left">
+                            <div class="glass-card p-4 md:p-5 text-xs md:text-sm text-gray-400 font-light hover:border-white/30 transition-colors">
+                                <span class="lang-en">Data-driven bottleneck resolution. Powered a 20% on-time delivery boost via deep-dive systemic analysis.</span>
+                                <span class="lang-id">Penyelesaian hambatan berbasis analitik data. Mendongkrak performa on-time delivery 20% melalui analisa sistemik mendalam.</span>
+                                <span class="lang-zh">数据驱动的瓶颈解决。通过深入的系统分析，准时交货率提高 20%。</span>
                             </div>
                         </div>
                     </div>
-                    <div class="md:hidden absolute left-[-4px] top-1.5 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
                 </div>
 
                 <!-- Job 3 -->
-                <div class="relative pl-10 md:pl-0 reveal">
+                <div class="timeline-row relative pl-8 md:pl-0">
                     <div class="md:flex items-center justify-between">
-                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-3 h-3 bg-dark-700 border-2 border-gray-400 rounded-full"></div>
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-dark-900 border-2 border-gray-400 rounded-full timeline-node z-10"></div>
+                        <div class="md:hidden absolute left-0 top-1.5 w-4 h-4 bg-dark-900 border-2 border-gray-400 rounded-full timeline-node z-10"></div>
                         
-                        <div class="md:w-[45%] md:text-right md:pr-12 mb-4 md:mb-0">
-                            <h3 class="text-xl font-display text-white font-bold">Warehouse Supervisor</h3>
-                            <div class="text-gray-300 text-sm font-medium mt-1">PT Mitra Kiara Indonesia</div>
-                            <div class="text-gray-500 text-xs mt-2 font-mono">2020 - 2021 | BOGOR</div>
+                        <div class="md:w-[45%] md:text-right md:pr-12 mb-3 md:mb-0 timeline-content-mobile md:timeline-content-left">
+                            <h3 class="text-lg md:text-xl font-display text-white font-bold">
+                                <span class="lang-en">Warehouse Supervisor</span>
+                                <span class="lang-id">Supervisor Gudang</span>
+                                <span class="lang-zh">仓库主管</span>
+                            </h3>
+                            <div class="text-gray-300 text-xs md:text-sm font-medium mt-1">PT Mitra Kiara Indonesia (SIG)</div>
+                            <div class="inline-block mt-2 px-2 py-1 bg-white/5 border border-white/10 rounded text-gray-400 text-[10px] md:text-xs font-mono">2020 - 2021 | BOGOR</div>
                         </div>
-                        <div class="md:w-[45%] md:pl-12">
-                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
-                                Ground-up setup for production launch. Managed RM, Packaging, Parts, Additives. Built baseline WMS & E2E SOPs.
+                        <div class="md:w-[45%] md:pl-12 timeline-content-mobile md:timeline-content-right">
+                            <div class="glass-card p-4 md:p-5 text-xs md:text-sm text-gray-400 font-light hover:border-white/30 transition-colors">
+                                <span class="lang-en">Ground-up setup for production launch. Managed RM, Packaging, Parts, Additives. Built baseline WMS & E2E SOPs.</span>
+                                <span class="lang-id">Membangun pondasi gudang dari nol. Mengelola RM, Kemasan, Sparepart. Membuat baseline WMS & SOP E2E.</span>
+                                <span class="lang-zh">从零开始为生产启动做准备。管理原材料、包装、备件等。建立基准 WMS 和端到端 SOP。</span>
                             </div>
                         </div>
                     </div>
-                    <div class="md:hidden absolute left-[-4px] top-1.5 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
                 </div>
 
                 <!-- Job 4 -->
-                <div class="relative pl-10 md:pl-0 reveal">
+                <div class="timeline-row relative pl-8 md:pl-0">
                     <div class="md:flex items-center justify-between flex-row-reverse">
-                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-3 h-3 bg-dark-700 border-2 border-gray-400 rounded-full"></div>
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-dark-900 border-2 border-accent-blue rounded-full timeline-node z-10"></div>
+                        <div class="md:hidden absolute left-0 top-1.5 w-4 h-4 bg-dark-900 border-2 border-accent-blue rounded-full timeline-node z-10"></div>
                         
-                        <div class="md:w-[45%] md:pl-12 mb-4 md:mb-0">
-                            <h3 class="text-xl font-display text-white font-bold">Warehouse Sub-Leader</h3>
-                            <div class="text-accent-blue text-sm font-medium mt-1">PT Samsung Electronics Indonesia</div>
-                            <div class="text-gray-500 text-xs mt-2 font-mono">2017 - 2020 | CIKARANG</div>
+                        <div class="md:w-[45%] md:pl-12 mb-3 md:mb-0 timeline-content-mobile md:timeline-content-right">
+                            <h3 class="text-lg md:text-xl font-display text-white font-bold">
+                                <span class="lang-en">Warehouse Sub-Leader</span>
+                                <span class="lang-id">Sub-Leader Gudang</span>
+                                <span class="lang-zh">仓库副主管</span>
+                            </h3>
+                            <div class="text-accent-blue text-xs md:text-sm font-medium mt-1">PT Samsung Electronics Indonesia</div>
+                            <div class="inline-block mt-2 px-2 py-1 bg-white/5 border border-white/10 rounded text-gray-400 text-[10px] md:text-xs font-mono">2017 - 2020 | CIKARANG</div>
                         </div>
-                        <div class="md:w-[45%] md:pr-12 md:text-right">
-                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
-                                High-velocity tech logistics. 900+ SKUs. Managed team of 8. Executed 100% stock accuracy under strict global standards.
+                        <div class="md:w-[45%] md:pr-12 md:text-right timeline-content-mobile md:timeline-content-left">
+                            <div class="glass-card p-4 md:p-5 text-xs md:text-sm text-gray-400 font-light hover:border-accent-blue/50 transition-colors">
+                                <span class="lang-en">High-velocity tech logistics. 900+ SKUs. Managed team of 8. Executed 100% stock accuracy under strict global standards.</span>
+                                <span class="lang-id">Mengelola logistik cepat 900+ SKU. Memimpin 8 orang. Mengeksekusi akurasi stok 100% di bawah standar global.</span>
+                                <span class="lang-zh">高速科技物流。管理 900+ SKU。带领 8 人团队。在严格的全球标准下执行 100% 库存准确率。</span>
                             </div>
                         </div>
                     </div>
-                    <div class="md:hidden absolute left-[-4px] top-1.5 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
                 </div>
-                
-                <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 top-4 bottom-4 w-px bg-white/10 -z-10"></div>
             </div>
         </div>
     </section>
 
-    <section id="contact" class="py-24 bg-dark-900 relative border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-6 lg:px-12">
-            <div class="glass-card p-10 md:p-16 text-center reveal border-t-4 border-t-accent-cyan">
-                <h2 class="font-display text-3xl md:text-4xl text-white font-bold mb-6">Initialize Communication</h2>
-                <p class="text-gray-400 font-light mb-10 max-w-2xl mx-auto">
-                    Ready to elevate your supply chain infrastructure? Let's discuss executive roles, digital transformation projects, or operational strategy.
+    <section id="contact" class="py-20 md:py-24 bg-dark-900 relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+            <div class="glass-card p-8 md:p-16 text-center reveal border-t-4 border-t-accent-cyan">
+                <h2 class="font-display text-2xl md:text-4xl text-white font-bold mb-4 md:mb-6">
+                    <span class="lang-en">Initialize Communication</span>
+                    <span class="lang-id">Inisiasi Komunikasi</span>
+                    <span class="lang-zh">建立联系</span>
+                </h2>
+                <p class="text-gray-400 font-light mb-8 md:mb-10 max-w-2xl mx-auto text-sm md:text-base">
+                    <span class="lang-en">Ready to elevate your supply chain infrastructure? Let's discuss executive roles, digital transformation projects, or operational strategy.</span>
+                    <span class="lang-id">Siap meningkatkan infrastruktur rantai pasok perusahaan Anda? Mari diskusikan peran eksekutif, transformasi digital, atau strategi operasional.</span>
+                    <span class="lang-zh">准备好提升您的供应链基础设施了吗？让我们探讨高管角色、数字化转型项目或运营策略。</span>
                 </p>
                 
-                <div class="flex flex-col md:flex-row justify-center gap-6 mb-10">
-                    <a href="mailto:abihabudin.01@gmail.com" class="glass-card px-6 py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
+                <div class="flex flex-col sm:flex-row justify-center gap-4 md:gap-6 mb-8 md:mb-10">
+                    <a href="mailto:abihabudin.01@gmail.com" class="glass-card px-4 py-3 md:px-6 md:py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
                         <i class="fas fa-envelope text-accent-cyan group-hover:scale-110 transition-transform"></i>
-                        <span class="text-white font-medium text-sm">abihabudin.01@gmail.com</span>
+                        <span class="text-white font-medium text-xs md:text-sm truncate">abihabudin.01@gmail.com</span>
                     </a>
-                    <a href="https://wa.me/6285717050604" target="_blank" class="glass-card px-6 py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
-                        <i class="fab fa-whatsapp text-green-400 group-hover:scale-110 transition-transform text-lg"></i>
-                        <span class="text-white font-medium text-sm">+62 857 1705 0604</span>
+                    <a href="https://wa.me/6285717050604" target="_blank" class="glass-card px-4 py-3 md:px-6 md:py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
+                        <i class="fab fa-whatsapp text-green-400 group-hover:scale-110 transition-transform text-base md:text-lg"></i>
+                        <span class="text-white font-medium text-xs md:text-sm">+62 857 1705 0604</span>
                     </a>
-                    <a href="https://www.linkedin.com/in/abi-habudin/" target="_blank" class="glass-card px-6 py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
-                        <i class="fab fa-linkedin-in text-accent-blue group-hover:scale-110 transition-transform text-lg"></i>
-                        <span class="text-white font-medium text-sm">LinkedIn Profile</span>
+                    <a href="https://www.linkedin.com/in/abi-habudin/" target="_blank" class="glass-card px-4 py-3 md:px-6 md:py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
+                        <i class="fab fa-linkedin-in text-accent-blue group-hover:scale-110 transition-transform text-base md:text-lg"></i>
+                        <span class="text-white font-medium text-xs md:text-sm">
+                            <span class="lang-en">LinkedIn Profile</span><span class="lang-id">Profil LinkedIn</span><span class="lang-zh">LinkedIn 资料</span>
+                        </span>
                     </a>
                 </div>
                 
-                <a href="https://drive.google.com/file/d/1Sp1OKrBWz01msuznDl8iUUW_VEl83dhg/view?usp=sharing" target="_blank" class="btn-cyber px-8 py-3 text-sm font-bold rounded inline-block">
-                    <i class="fas fa-file-pdf mr-2"></i> DOWNLOAD PDF DOSSIER
+                <a href="https://drive.google.com/file/d/1Sp1OKrBWz01msuznDl8iUUW_VEl83dhg/view?usp=sharing" target="_blank" class="btn-cyber px-6 md:px-8 py-3 md:py-3.5 text-xs md:text-sm font-bold rounded inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-file-pdf"></i> 
+                    <span class="lang-en">DOWNLOAD PDF DOSSIER</span>
+                    <span class="lang-id">UNDUH DOSSIER PDF</span>
+                    <span class="lang-zh">下载 PDF 档案</span>
                 </a>
             </div>
         </div>
     </section>
 
-    <footer class="bg-dark-900 border-t border-white/5 text-gray-600 py-6 text-center text-xs font-mono">
-        <p>SYSTEM LOG: PORTFOLIO_V2.0 | &copy; 2026 ABI HABUDIN | STATUS: ONLINE</p>
+    <footer class="bg-dark-900 border-t border-white/5 text-gray-600 py-6 text-center text-[10px] md:text-xs font-mono">
+        <p>SYSTEM LOG: PORTFOLIO_V2.5 | &copy; 2026 ABI HABUDIN | STATUS: ONLINE</p>
     </footer>
 
     <script>
-        // Smooth Scroll
+        // Smooth Scroll & Mobile Menu Logic
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                const icon = mobileMenuBtn.querySelector('i');
+                if(mobileMenu.classList.contains('hidden')){
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenuBtn.querySelector('i').classList.replace('fa-times', 'fa-bars');
+                });
+            });
+        }
+
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -716,13 +1032,47 @@
 
         revealElements.forEach(el => revealObserver.observe(el));
 
-        // HAPUS SCRIPT LAMA: Trigger hero animations instantly dihilangkan
-        // Karena sekarang kita men-trigger-nya setelah Intro Selesai.
+        /* --- TIMELINE ADVANCED ANIMATION --- */
+        const timelineContainer = document.getElementById('timeline-container');
+        if (timelineContainer) {
+            const progressDesktop = document.getElementById('timeline-progress-desktop');
+            const progressMobile = document.getElementById('timeline-progress-mobile');
+            const timelineRows = document.querySelectorAll('.timeline-row');
+
+            const timelineObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // 1. Activate Laser Line
+                        if(progressDesktop) progressDesktop.style.height = '100%';
+                        if(progressMobile) progressMobile.style.height = '100%';
+                        
+                        // 2. Sequentially pop nodes and slide in content
+                        timelineRows.forEach((row, index) => {
+                            setTimeout(() => {
+                                const nodes = row.querySelectorAll('.timeline-node');
+                                const contents = row.querySelectorAll('.timeline-content-left, .timeline-content-right, .timeline-content-mobile');
+                                
+                                nodes.forEach(n => {
+                                    n.classList.add('active');
+                                    // Make Samsung node glow blue instead of cyan
+                                    if(index === 3) n.classList.add('active-blue'); 
+                                });
+                                contents.forEach(c => c.classList.add('active'));
+                            }, 400 * (index + 1)); // Stagger delay (400ms, 800ms, 1200ms...)
+                        });
+                        
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            timelineObserver.observe(timelineContainer);
+        }
 
         // Navbar blur effect on scroll
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
+            if (window.scrollY > 20) {
                 navbar.classList.add('shadow-lg', 'shadow-accent-cyan/5');
             } else {
                 navbar.classList.remove('shadow-lg', 'shadow-accent-cyan/5');
@@ -735,92 +1085,70 @@
             if (!container) return;
 
             const scene = new THREE.Scene();
-            
-            // Camera setup
             const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
             camera.position.z = 150;
 
-            // Renderer setup
             const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
             container.appendChild(renderer.domElement);
 
-            // Create Network Nodes (Points)
-            const particleCount = 200;
+            const isMobile = window.innerWidth < 768;
+            const particleCount = isMobile ? 80 : 150; // Reduce particles on mobile for performance
+            
             const geometry = new THREE.BufferGeometry();
             const positions = new Float32Array(particleCount * 3);
-            const velocities = [];
 
             for (let i = 0; i < particleCount; i++) {
-                // Sphere distribution
                 const theta = Math.random() * Math.PI * 2;
                 const phi = Math.acos((Math.random() * 2) - 1);
-                const radius = 80 + Math.random() * 40;
+                const radius = (isMobile ? 60 : 80) + Math.random() * 40;
 
-                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta); // x
-                positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta); // y
-                positions[i * 3 + 2] = radius * Math.cos(phi); // z
-
-                velocities.push({
-                    x: (Math.random() - 0.5) * 0.2,
-                    y: (Math.random() - 0.5) * 0.2,
-                    z: (Math.random() - 0.5) * 0.2
-                });
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                positions[i * 3 + 2] = radius * Math.cos(phi);
             }
 
             geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
-            // Tech point styling
             const material = new THREE.PointsMaterial({
                 color: 0x00F0FF,
-                size: 1.5,
+                size: isMobile ? 1.0 : 1.5,
                 transparent: true,
-                opacity: 0.8,
+                opacity: 0.6,
             });
 
             const particles = new THREE.Points(geometry, material);
             scene.add(particles);
 
-            // Create Lines connecting nearby nodes (Supply Chain Web)
-            const lineMaterial = new THREE.LineBasicMaterial({
-                color: 0x3B82F6,
-                transparent: true,
-                opacity: 0.15
-            });
-            
-            // Mouse Interaction
             let mouseX = 0;
             let mouseY = 0;
-            let targetX = 0;
-            let targetY = 0;
 
-            document.addEventListener('mousemove', (event) => {
-                mouseX = (event.clientX - window.innerWidth / 2);
-                mouseY = (event.clientY - window.innerHeight / 2);
-            });
+            // Only add mouse interaction on desktop
+            if(!isMobile) {
+                document.addEventListener('mousemove', (event) => {
+                    mouseX = (event.clientX - window.innerWidth / 2);
+                    mouseY = (event.clientY - window.innerHeight / 2);
+                });
+            }
 
-            // Animation Loop
             const animate = function () {
                 requestAnimationFrame(animate);
 
-                // Gentle rotation
                 particles.rotation.y += 0.001;
                 particles.rotation.x += 0.0005;
 
-                // Mouse parallax effect
-                targetX = mouseX * 0.05;
-                targetY = mouseY * 0.05;
-                camera.position.x += (targetX - camera.position.x) * 0.02;
-                camera.position.y += (-targetY - camera.position.y) * 0.02;
-                camera.lookAt(scene.position);
+                if(!isMobile) {
+                    camera.position.x += (mouseX * 0.05 - camera.position.x) * 0.02;
+                    camera.position.y += (-mouseY * 0.05 - camera.position.y) * 0.02;
+                    camera.lookAt(scene.position);
+                }
 
                 renderer.render(scene, camera);
             };
 
             animate();
 
-            // Handle Resize
             window.addEventListener('resize', () => {
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
@@ -828,23 +1156,19 @@
             });
         };
 
-        // Initialize 3D background when loaded
         window.addEventListener('load', initThreeJS);
 
-        /* --- INTRO SHATTER ANIMATION LOGIC --- */
-        const initIntro = () => {
-            const introScreen = document.getElementById('intro-screen');
+        /* --- INTRO SHATTER & LANGUAGE SELECTION LOGIC --- */
+        let isShattered = false;
+
+        const initIntroGrid = () => {
             const shatterContainer = document.getElementById('shatter-container');
-            const introText = document.getElementById('intro-text-container');
-            const introGlow = document.getElementById('intro-glow');
-            const clickOverlay = document.getElementById('click-overlay');
-            
-            // Kunci scroll saat intro aktif
             document.body.style.overflow = 'hidden';
 
-            // Membuat Grid Potongan Gambar (12x12 = 144 Potongan)
-            const gridSize = 12; 
-            const size = 200; 
+            // Check if mobile to set grid size
+            const isMobile = window.innerWidth < 768;
+            const gridSize = isMobile ? 8 : 12; // Fewer fragments on mobile
+            const size = isMobile ? 150 : 200; 
             const fragSize = size / gridSize;
 
             for (let i = 0; i < gridSize; i++) {
@@ -855,60 +1179,59 @@
                     frag.style.height = `${fragSize}px`;
                     frag.style.left = `${j * fragSize}px`;
                     frag.style.top = `${i * fragSize}px`;
-                    
-                    // Mengatur background masing-masing potongan agar membentuk gambar utuh
                     frag.style.backgroundPosition = `-${j * fragSize}px -${i * fragSize}px`;
                     shatterContainer.appendChild(frag);
                 }
             }
-
-            // Aksi saat foto diklik
-            let isShattered = false;
-            shatterContainer.addEventListener('click', () => {
-                if (isShattered) return;
-                isShattered = true;
-
-                // 1. Hilangkan batasan bentuk lingkaran dan border agar kepingan bisa terbang keluar
-                shatterContainer.style.overflow = 'visible';
-                shatterContainer.style.border = 'none';
-                shatterContainer.style.boxShadow = 'none';
-                clickOverlay.style.display = 'none';
-
-                // 2. Sembunyikan teks dan efek cahaya
-                introText.style.opacity = '0';
-                introText.style.transform = 'translateY(20px)';
-                introGlow.style.opacity = '0';
-
-                // 3. Ledakkan Kepingan (Shatter Effect)
-                const fragments = document.querySelectorAll('.intro-fragment');
-                fragments.forEach(frag => {
-                    // Kalkulasi arah terbang acak
-                    const tx = (Math.random() - 0.5) * 1000; // Jarak X
-                    const ty = (Math.random() - 0.5) * 1000; // Jarak Y
-                    const rot = (Math.random() - 0.5) * 720; // Putaran
-                    const scale = Math.random() * 2; // Ukuran
-                    
-                    frag.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${scale})`;
-                    frag.style.opacity = '0'; // Pudar perlahan
-                });
-
-                // 4. Hilangkan layar intro hitam dan masuk ke website utama
-                setTimeout(() => {
-                    introScreen.style.opacity = '0';
-                    
-                    setTimeout(() => {
-                        introScreen.style.display = 'none';
-                        document.body.style.overflow = ''; // Kembalikan fungsi scroll
-                        
-                        // Mulai jalankan animasi Hero Section (teks masuk dari bawah)
-                        document.querySelectorAll('header .reveal').forEach(el => el.classList.add('active'));
-                    }, 800); // Tunggu sampai layar intro benar-benar transparan
-                }, 700); // Delay sebelum layar utama mulai terlihat
-            });
         };
 
-        // Inisialisasi Intro saat elemen web selesai dimuat
-        window.addEventListener('DOMContentLoaded', initIntro);
+        window.selectLanguage = (lang) => {
+            if (isShattered) return;
+            isShattered = true;
+
+            // 1. Remove all lang classes, add the selected one
+            document.body.classList.remove('lang-en', 'lang-id', 'lang-zh');
+            document.body.classList.add('lang-' + lang);
+
+            // 2. Trigger Shatter Animation
+            const introScreen = document.getElementById('intro-screen');
+            const shatterContainer = document.getElementById('shatter-container');
+            const introText = document.getElementById('intro-text-container');
+            const introGlow = document.getElementById('intro-glow');
+            
+            shatterContainer.style.overflow = 'visible';
+            shatterContainer.style.border = 'none';
+            shatterContainer.style.boxShadow = 'none';
+            
+            introText.style.opacity = '0';
+            introText.style.transform = 'translateY(20px)';
+            introGlow.style.opacity = '0';
+
+            const fragments = document.querySelectorAll('.intro-fragment');
+            const isMobile = window.innerWidth < 768;
+            const spreadDistance = isMobile ? 400 : 1000;
+
+            fragments.forEach(frag => {
+                const tx = (Math.random() - 0.5) * spreadDistance;
+                const ty = (Math.random() - 0.5) * spreadDistance;
+                const rot = (Math.random() - 0.5) * 720;
+                const scale = Math.random() * 2;
+                
+                frag.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${scale})`;
+                frag.style.opacity = '0';
+            });
+
+            setTimeout(() => {
+                introScreen.style.opacity = '0';
+                setTimeout(() => {
+                    introScreen.style.display = 'none';
+                    document.body.style.overflow = ''; 
+                    document.querySelectorAll('header .reveal').forEach(el => el.classList.add('active'));
+                }, 800);
+            }, 700);
+        };
+
+        window.addEventListener('DOMContentLoaded', initIntroGrid);
     </script>
 </body>
 </html>
