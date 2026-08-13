@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abi Habudin | Digital Supply Chain Architect & Senior Manager</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#030712', /* Super Dark */
+                            800: '#0B132B', /* Deep Navy */
+                            700: '#1C2541', /* Muted Navy */
+                        },
+                        accent: {
+                            cyan: '#00F0FF',
+                            blue: '#3B82F6',
+                            gold: '#D4AF37',
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 1, filter: 'drop-shadow(0 0 10px rgba(0,240,255,0.5))' },
+                            '50%': { opacity: .7, filter: 'drop-shadow(0 0 2px rgba(0,240,255,0.2))' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body {
+            background-color: #030712;
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        /* Intro Screen & Shatter Effect */
+        #intro-screen {
+            transition: opacity 0.8s ease-out;
+        }
+        .intro-fragment {
+            position: absolute;
+            background-image: url('https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA');
+            background-size: 200px 200px;
+            background-repeat: no-repeat;
+            transition: transform 1.2s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 1s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+        #intro-text-container {
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        /* Advanced Glassmorphism */
+        .glass-card {
+            background: rgba(11, 19, 43, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glowing Border on Hover */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(0, 240, 255, 0.1), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.5s ease;
+        }
+
+        .glass-card:hover::before {
+            left: 150%;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 240, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        /* Futuristic Text Gradient */
+        .text-gradient-tech {
+            background: linear-gradient(90deg, #ffffff 0%, #00F0FF 50%, #3B82F6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientMove 4s linear infinite;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(90deg, #FCEABB 0%, #D4AF37 50%, #F8B500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none; /* Let clicks pass through */
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Cyberpunk Button */
+        .btn-cyber {
+            position: relative;
+            background: transparent;
+            border: 1px solid #00F0FF;
+            color: #00F0FF;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            overflow: hidden;
+            transition: 0.3s;
+            z-index: 1;
+        }
+        .btn-cyber::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 240, 255, 0.1);
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease-in-out;
+        }
+        .btn-cyber:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        .btn-cyber:hover {
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            text-shadow: 0 0 5px rgba(0, 240, 255, 0.5);
+        }
+        
+        /* Grid Background Pattern */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-accent-cyan selection:text-dark-900">
+
+    <!-- INTRO SCREEN: Shatter Animation -->
+    <div id="intro-screen" class="fixed inset-0 z-[100] bg-dark-900 flex flex-col items-center justify-center">
+        <!-- Background Grid -->
+        <div class="absolute inset-0 bg-grid opacity-30 pointer-events-none"></div>
+        
+        <!-- Glowing Orb Background -->
+        <div id="intro-glow" class="absolute w-[300px] h-[300px] bg-accent-cyan/20 rounded-full blur-[60px] animate-pulse transition-opacity duration-500"></div>
+        
+        <!-- Shatter Container (Profile Photo) -->
+        <div id="shatter-container" class="relative w-[200px] h-[200px] rounded-full overflow-hidden cursor-pointer z-10 border-2 border-accent-cyan shadow-[0_0_30px_rgba(0,240,255,0.4)] hover:shadow-[0_0_50px_rgba(0,240,255,0.8)] transition-shadow duration-300 group">
+            <!-- Overlay indicator to click -->
+            <div id="click-overlay" class="absolute inset-0 bg-dark-900/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 backdrop-blur-sm">
+                <div class="text-center">
+                    <i class="fas fa-fingerprint text-accent-cyan text-4xl mb-2"></i>
+                    <p class="text-white text-xs font-mono tracking-widest uppercase">Tap to Enter</p>
+                </div>
+            </div>
+            <!-- Javascript will inject 144 fragments of the image here -->
+        </div>
+        
+        <!-- Loading Text -->
+        <div id="intro-text-container" class="mt-10 text-center z-10">
+            <h2 class="font-display text-2xl md:text-3xl font-bold text-white tracking-widest mb-2">ABI HABUDIN</h2>
+            <p class="text-accent-cyan text-sm tracking-[0.3em] font-mono mb-6 animate-pulse">SYSTEM STANDBY</p>
+            <div class="inline-flex items-center gap-2 px-4 py-2 border border-white/10 rounded bg-white/5 text-gray-400 text-xs font-mono">
+                <span class="w-2 h-2 rounded-full bg-accent-cyan animate-ping"></span>
+                CLICK PORTRAIT TO INITIALIZE
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed w-full top-0 z-50 bg-dark-900/70 backdrop-blur-xl border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <img src="https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA" alt="Abi Habudin Profile" class="w-9 h-9 rounded-full border border-accent-cyan/50 object-cover shadow-[0_0_10px_rgba(0,240,255,0.3)]">
+                    <span class="font-display text-xl font-bold tracking-wider text-white">HABUDIN</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#about" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Overview</a>
+                    <a href="#expertise" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Architecture</a>
+                    <a href="#projects" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Impact Metrics</a>
+                    <a href="#experience" class="text-sm font-medium text-gray-400 hover:text-accent-cyan transition-colors">Timeline</a>
+                    <a href="#contact" class="btn-cyber px-6 py-2.5 text-xs font-bold rounded">Connect <i class="fas fa-network-wired ml-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-dark-900">
+        <!-- 3D Canvas Background -->
+        <div id="canvas-container"></div>
+        
+        <!-- Grid overlay -->
+        <div class="absolute inset-0 bg-grid pointer-events-none z-0"></div>
+
+        <!-- Ambient Glows -->
+        <div class="absolute top-[20%] right-[10%] w-[40vw] h-[40vw] bg-accent-cyan/10 rounded-full blur-[150px] pointer-events-none"></div>
+        <div class="absolute bottom-[10%] left-[10%] w-[30vw] h-[30vw] bg-accent-blue/10 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10 w-full py-16">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Left: Tech-Executive Value Prop -->
+                <div class="lg:col-span-7">
+                    <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 mb-8 backdrop-blur-md reveal">
+                        <span class="relative flex h-2.5 w-2.5">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-cyan opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent-cyan"></span>
+                        </span>
+                        <span class="text-accent-cyan text-xs font-bold tracking-[0.2em] uppercase font-display">System-Driven Logistics Leadership</span>
+                    </div>
+                    
+                    <h1 class="font-display text-5xl md:text-6xl lg:text-7xl text-white font-semibold leading-[1.1] mb-6 reveal" style="transition-delay: 100ms;">
+                        Architecting <br>
+                        <span class="text-gradient-tech font-bold">Supply Chains.</span><br>
+                        Driving ROI.
+                    </h1>
+                    
+                    <p class="text-lg text-gray-400 font-light leading-relaxed mb-10 reveal max-w-2xl" style="transition-delay: 200ms;">
+                        I am <strong class="text-white font-medium">Abi Habudin</strong>. A hybrid Senior Logistics Manager & Digital Developer. Blending 15+ years of robust operational execution with custom <strong class="text-accent-cyan">TMS/IMS digitalization</strong> to slash costs and automate workflows.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-5 reveal" style="transition-delay: 300ms;">
+                        <a href="#projects" class="group relative px-8 py-4 bg-white text-dark-900 font-display font-bold text-sm uppercase tracking-wider rounded overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(0,240,255,0.4)] transition-all">
+                            <span class="relative z-10 flex items-center gap-2">Explore Metrics <i class="fas fa-chevron-right text-xs transition-transform group-hover:translate-x-1"></i></span>
+                            <div class="absolute inset-0 h-full w-0 bg-accent-cyan transition-all duration-300 ease-out group-hover:w-full z-0"></div>
+                        </a>
+                        <a href="https://drive.google.com/file/d/1Sp1OKrBWz01msuznDl8iUUW_VEl83dhg/view?usp=sharing" target="_blank" class="px-8 py-4 bg-transparent border border-gray-600 text-gray-300 font-display font-medium text-sm tracking-wide rounded hover:bg-white/5 hover:border-accent-cyan transition-colors duration-300 flex items-center gap-2">
+                            <i class="fas fa-download"></i> Download CV
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Right: Dashboard HUD Cards (Bento Style) -->
+                <div class="lg:col-span-5 reveal" style="transition-delay: 400ms;">
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Card 1: Cost Reduction -->
+                        <div class="glass-card col-span-2 p-6 flex items-center justify-between border-l-4 border-l-accent-cyan">
+                            <div>
+                                <p class="text-gray-400 text-xs font-bold tracking-widest uppercase mb-1">Total Cost Saving</p>
+                                <h3 class="text-3xl font-display font-bold text-white flex items-baseline gap-2">
+                                    IDR 200M <span class="text-accent-cyan text-sm font-medium">/ year</span>
+                                </h3>
+                                <p class="text-gray-500 text-sm mt-2"><i class="fas fa-arrow-trend-down text-accent-cyan mr-1"></i> 15% Reduction via Transport Optimization</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-full border-2 border-accent-cyan/30 flex items-center justify-center animate-pulse-glow">
+                                <i class="fas fa-chart-pie text-accent-cyan text-xl"></i>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: OTIF -->
+                        <div class="glass-card p-6 border-b-2 border-b-accent-blue">
+                            <p class="text-gray-400 text-xs font-bold tracking-widest uppercase mb-2">OTIF Boost</p>
+                            <h3 class="text-4xl font-display font-bold text-white mb-2">+20%</h3>
+                            <p class="text-gray-500 text-xs">Delivery performance & route efficiency surge.</p>
+                        </div>
+
+                        <!-- Card 3: Digital -->
+                        <div class="glass-card p-6 border-b-2 border-b-accent-gold">
+                            <p class="text-gray-400 text-xs font-bold tracking-widest uppercase mb-2">Tech Stack</p>
+                            <h3 class="text-2xl font-display font-bold text-gradient-gold mb-2">IMS/TMS</h3>
+                            <p class="text-gray-500 text-xs">Custom Web App & SAP S/4HANA integrations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="about" class="py-24 relative bg-dark-900 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="h-[1px] w-12 bg-accent-cyan"></div>
+                        <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold">Executive Profile</span>
+                    </div>
+                    <h2 class="font-display text-4xl md:text-5xl text-white font-medium leading-tight mb-8">
+                        Operating at the intersection of <br>
+                        <span class="text-gradient-tech font-bold italic">Strategy & Code.</span>
+                    </h2>
+                    
+                    <div class="glass-card p-6 mb-8 border-l-2 border-l-accent-cyan">
+                        <i class="fas fa-quote-left text-accent-cyan/50 text-2xl mb-4"></i>
+                        <p class="text-lg text-gray-300 font-light leading-relaxed">
+                            "Logistics is no longer just about moving boxes; it's about moving data. I engineer scalable supply chain frameworks that are heavily automated, deeply visible, and highly profitable."
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-400 font-light leading-relaxed text-sm">
+                        With a multidisciplinary foundation (Bachelor of Law) and over a decade of leadership at industry giants like <strong class="text-white">Samsung Electronics</strong> and <strong class="text-white">Semen Indonesia Group</strong>, I bring rigorous compliance, aggressive negotiation, and sharp operational oversight. Uniquely, I possess the technical capability to build the digital tools (HTML, JS, Web Apps) required to execute modern supply chain strategies.
+                    </p>
+                </div>
+                
+                <div class="relative reveal">
+                    <!-- Profile Photo & Tech Stats representation -->
+                    <div class="aspect-square rounded-2xl glass-card flex flex-col items-center justify-center overflow-hidden group relative p-6">
+                        <!-- Background Accent -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-accent-cyan/5 to-accent-blue/10"></div>
+                        <div class="absolute inset-0 bg-[url('https://placehold.co/600x600/1C2541/00F0FF?text=+')] bg-cover bg-center opacity-5 mix-blend-overlay"></div>
+                        
+                        <!-- Glowing Profile Picture -->
+                        <div class="relative z-20 w-32 h-32 md:w-40 md:h-40 rounded-full p-1 bg-gradient-to-tr from-accent-cyan to-accent-blue mb-8 shadow-[0_0_30px_rgba(0,240,255,0.2)] group-hover:shadow-[0_0_40px_rgba(0,240,255,0.5)] group-hover:scale-105 transition-all duration-500">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-dark-900 border-2 border-dark-900">
+                                <img src="https://media.licdn.com/dms/image/v2/C5603AQGdBKR7gsA_MQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1621503632013?e=2147483647&v=beta&t=mTxjPVv7nXXaQVSDkkt6Q-MAO9Dor5ZepdW7rPjkxnA" alt="Abi Habudin" class="w-full h-full object-cover">
+                            </div>
+                            <!-- Small pulsing dot indicating online/active status -->
+                            <span class="absolute bottom-2 right-2 flex h-4 w-4">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-4 w-4 bg-green-500 border-2 border-dark-900"></span>
+                            </span>
+                        </div>
+                        
+                        <div class="relative z-10 w-full">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-dark-800/80 p-3 md:p-4 border border-white/5 rounded-lg text-left backdrop-blur animate-float">
+                                </div>
+                                <div class="bg-dark-800/80 p-4 border border-white/5 rounded-lg text-left backdrop-blur animate-float" style="animation-delay: 3s;">
+                                    <div class="text-green-400 mb-2"><i class="fas fa-shield-check"></i></div>
+                                    <div class="text-white font-display font-bold text-xl">100%</div>
+                                    <div class="text-gray-500 text-xs uppercase">Stock Acc.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="expertise" class="py-24 relative bg-dark-800/30 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center mb-20 reveal">
+                <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold block mb-3">Core Architecture</span>
+                <h2 class="font-display text-3xl md:text-5xl text-white font-medium">Systemic Capabilities</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Node 1 -->
+                <div class="glass-card p-8 group reveal">
+                    <div class="w-14 h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-6 group-hover:border-accent-cyan transition-colors">
+                        <i class="fas fa-route text-2xl text-accent-cyan"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-4">Operations & Distribution</h3>
+                    <ul class="space-y-3 text-gray-400 font-light text-sm">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> Transport & Fleet Optimization</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> 3PL & Vendor Negotiation</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> Cost Reduction Architectures</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-cyan mt-1 mr-3 text-xs"></i> OTIF & Lead Time Slashing</li>
+                    </ul>
+                </div>
+
+                <!-- Node 2 -->
+                <div class="glass-card p-8 group reveal" style="transition-delay: 100ms;">
+                    <div class="w-14 h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-6 group-hover:border-accent-blue transition-colors">
+                        <i class="fas fa-code-branch text-2xl text-accent-blue"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-4">Digital Transformation</h3>
+                    <ul class="space-y-3 text-gray-400 font-light text-sm">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> IMS & TMS Full-Stack Dev</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> SAP S/4HANA (MM Module)</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> Smart ERP Mobile (Multi-BIN)</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-blue mt-1 mr-3 text-xs"></i> Dashboarding & Automation</li>
+                    </ul>
+                </div>
+
+                <!-- Node 3 -->
+                <div class="glass-card p-8 group reveal" style="transition-delay: 200ms;">
+                    <div class="w-14 h-14 bg-dark-900 border border-white/10 rounded-lg flex items-center justify-center mb-6 group-hover:border-accent-gold transition-colors">
+                        <i class="fas fa-users-gear text-2xl text-accent-gold"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-4">Strategic Leadership</h3>
+                    <ul class="space-y-3 text-gray-400 font-light text-sm">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> E2E SOP Development</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> Cross-functional Coordination</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> Risk Mitigation & Compliance</li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-accent-gold mt-1 mr-3 text-xs"></i> ISO 9001 Standards Execution</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="py-24 relative bg-dark-900">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 reveal">
+                <div>
+                    <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold block mb-3">Track Record</span>
+                    <h2 class="font-display text-3xl md:text-5xl text-white font-medium">Proven Impact Metrics</h2>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <!-- High Impact Project 1 -->
+                <div class="glass-card p-0 overflow-hidden reveal mb-6">
+                    <div class="grid lg:grid-cols-3">
+                        <div class="bg-dark-800 p-8 lg:p-10 flex flex-col justify-center relative overflow-hidden">
+                            <div class="absolute -right-10 -top-10 text-[150px] text-white/[0.02] font-display font-bold">01</div>
+                            <span class="inline-block px-3 py-1 bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/20 rounded text-xs font-bold w-max mb-6">2025 • DIGITAL INITIATIVE</span>
+                            <h3 class="font-display text-2xl font-bold text-white mb-4">Digital Logistics & Warehouse Transformation</h3>
+                            <div class="text-4xl font-display font-bold text-gradient-tech mb-2">Automated E2E</div>
+                            <p class="text-gray-500 text-sm">Eliminated manual workflows.</p>
+                        </div>
+                        <div class="lg:col-span-2 p-8 lg:p-10">
+                            <p class="text-gray-300 font-light mb-8 leading-relaxed">
+                                Self-developed and deployed comprehensive web-based IMS & TMS systems. Dramatically improved operational visibility, forcing data-driven decision-making across the entire logistics chain.
+                            </p>
+                            
+                            <div class="grid grid-cols-2 gap-6 mb-8 border-t border-white/5 pt-6">
+                                <div>
+                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Technologies</span>
+                                    <div class="flex gap-2">
+                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-orange-500"><i class="fab fa-html5"></i></span>
+                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-yellow-400"><i class="fab fa-js"></i></span>
+                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-blue-400"><i class="fas fa-database"></i></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Live Demo</span>
+                                    <a href="https://my-scm.github.io/SPJ-MKI/" target="_blank" class="text-accent-cyan hover:text-white transition-colors text-sm font-medium flex items-center gap-2">
+                                        Launch App <i class="fas fa-external-link-alt text-xs"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- High Impact Project 2: Executive Dashboard -->
+                <div class="glass-card p-0 overflow-hidden reveal" style="transition-delay: 150ms;">
+                    <div class="grid lg:grid-cols-3">
+                        <div class="bg-dark-800 p-8 lg:p-10 flex flex-col justify-center relative overflow-hidden">
+                            <div class="absolute -right-10 -top-10 text-[150px] text-white/[0.02] font-display font-bold">02</div>
+                            <span class="inline-block px-3 py-1 bg-accent-blue/10 text-accent-blue border border-accent-blue/20 rounded text-xs font-bold w-max mb-6">2026 • ANALYTICS PLATFORM</span>
+                            <h3 class="font-display text-2xl font-bold text-white mb-4">Executive Logistics Dashboard</h3>
+                            <div class="text-4xl font-display font-bold text-gradient-tech mb-2">Real-Time Data</div>
+                            <p class="text-gray-500 text-sm">Actionable insights at a glance.</p>
+                        </div>
+                        <div class="lg:col-span-2 p-8 lg:p-10">
+                            <p class="text-gray-300 font-light mb-8 leading-relaxed">
+                                Engineered an interactive analytics dashboard providing comprehensive visibility into supply chain KPIs. Features real-time tracking, performance metrics, and actionable data visualization to drive strategic executive decisions.
+                            </p>
+                            
+                            <div class="grid grid-cols-2 gap-6 mb-8 border-t border-white/5 pt-6">
+                                <div>
+                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Technologies</span>
+                                    <div class="flex gap-2">
+                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-orange-500"><i class="fab fa-html5"></i></span>
+                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-yellow-400"><i class="fab fa-js"></i></span>
+                                        <span class="w-8 h-8 rounded bg-dark-900 border border-white/10 flex items-center justify-center text-green-400"><i class="fas fa-chart-line"></i></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="block text-gray-500 text-xs font-bold uppercase mb-2">Live Demo</span>
+                                    <a href="https://my-scm.github.io/Logistik_Dashboard/" target="_blank" class="text-accent-blue hover:text-white transition-colors text-sm font-medium flex items-center gap-2">
+                                        Launch Dashboard <i class="fas fa-external-link-alt text-xs"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Grid for other metrics -->
+                <div class="grid md:grid-cols-2 gap-6 mt-6">
+                    <h4 class="font-display text-lg text-white font-bold mb-6 flex items-center gap-2">
+                        <i class="fas fa-terminal text-accent-cyan text-sm"></i> Operational Action Logs
+                    </h4>
+                    <div class="space-y-4">
+                        <div class="flex gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
+                            <span class="text-accent-cyan font-mono text-xs mt-1 shrink-0">[2019]</span>
+                            <div>
+                                <h5 class="text-white text-sm font-medium">New HHP Warehouse Automation</h5>
+                                <p class="text-gray-400 text-xs mt-1">Reduced handling time by 25%. Increased productivity by 20% via material handling strategy.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
+                            <span class="text-accent-cyan font-mono text-xs mt-1 shrink-0">[2018]</span>
+                            <div>
+                                <h5 class="text-white text-sm font-medium">RM Tracking System Deployment</h5>
+                                <p class="text-gray-400 text-xs mt-1">Barcode integration slashed inventory loss by 40% (Savings: IDR 100M/Year).</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-3 hover:bg-white/5 rounded transition-colors border-l-2 border-transparent hover:border-accent-cyan">
+                            <span class="text-accent-cyan font-mono text-xs mt-1 shrink-0">[2017]</span>
+                            <div>
+                                <h5 class="text-white text-sm font-medium">Obsolete Stock Purge</h5>
+                                <p class="text-gray-400 text-xs mt-1">VMI implementation reduced obsolete stock by 35%. Freed IDR 300M in working capital.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="experience" class="py-24 relative bg-dark-800/50 border-t border-white/5 overflow-hidden">
+        <div class="absolute right-0 top-0 w-1/3 h-full bg-gradient-to-l from-accent-cyan/5 to-transparent pointer-events-none"></div>
+        
+        <div class="max-w-4xl mx-auto px-6 lg:px-12 relative z-10">
+            <div class="text-center mb-20 reveal">
+                <span class="text-accent-cyan uppercase tracking-widest text-xs font-bold block mb-3">Career Hierarchy</span>
+                <h2 class="font-display text-3xl md:text-5xl text-white font-medium">Professional Timeline</h2>
+            </div>
+
+            <div class="relative border-l border-white/10 ml-4 md:ml-0 md:border-none space-y-16">
+                <!-- Job 1 -->
+                <div class="relative pl-10 md:pl-0 reveal">
+                    <div class="md:flex items-center justify-between">
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-accent-cyan rounded-full shadow-[0_0_15px_#00F0FF]"></div>
+                        
+                        <div class="md:w-[45%] md:text-right md:pr-12 mb-4 md:mb-0">
+                            <h3 class="text-xl font-display text-white font-bold">Assistant Manager Supply Chain</h3>
+                            <div class="text-accent-cyan text-sm font-medium mt-1">PT Mitra Kiara Indonesia (SIG)</div>
+                            <div class="text-gray-500 text-xs mt-2 font-mono">2022 - PRESENT | BOGOR</div>
+                        </div>
+                        <div class="md:w-[45%] md:pl-12">
+                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
+                                Orchestrating distribution flow. Cut transport costs 15%. Spiked OTIF. Tightened vendor SLA compliances.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:hidden absolute left-[-5px] top-1.5 w-3 h-3 bg-accent-cyan rounded-full shadow-[0_0_10px_#00F0FF]"></div>
+                </div>
+
+                <!-- Job 2 -->
+                <div class="relative pl-10 md:pl-0 reveal">
+                    <div class="md:flex items-center justify-between flex-row-reverse">
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-3 h-3 bg-dark-700 border-2 border-gray-400 rounded-full"></div>
+                        
+                        <div class="md:w-[45%] md:pl-12 mb-4 md:mb-0">
+                            <h3 class="text-xl font-display text-white font-bold">Supply Chain Analyst</h3>
+                            <div class="text-gray-300 text-sm font-medium mt-1">PT Mitra Kiara Indonesia</div>
+                            <div class="text-gray-500 text-xs mt-2 font-mono">2021 - 2022 | BOGOR</div>
+                        </div>
+                        <div class="md:w-[45%] md:pr-12 md:text-right">
+                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
+                                Data-driven bottleneck resolution. Powered a 20% on-time delivery boost via deep-dive systemic analysis.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:hidden absolute left-[-4px] top-1.5 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
+                </div>
+
+                <!-- Job 3 -->
+                <div class="relative pl-10 md:pl-0 reveal">
+                    <div class="md:flex items-center justify-between">
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-3 h-3 bg-dark-700 border-2 border-gray-400 rounded-full"></div>
+                        
+                        <div class="md:w-[45%] md:text-right md:pr-12 mb-4 md:mb-0">
+                            <h3 class="text-xl font-display text-white font-bold">Warehouse Supervisor</h3>
+                            <div class="text-gray-300 text-sm font-medium mt-1">PT Mitra Kiara Indonesia</div>
+                            <div class="text-gray-500 text-xs mt-2 font-mono">2020 - 2021 | BOGOR</div>
+                        </div>
+                        <div class="md:w-[45%] md:pl-12">
+                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
+                                Ground-up setup for production launch. Managed RM, Packaging, Parts, Additives. Built baseline WMS & E2E SOPs.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:hidden absolute left-[-4px] top-1.5 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
+                </div>
+
+                <!-- Job 4 -->
+                <div class="relative pl-10 md:pl-0 reveal">
+                    <div class="md:flex items-center justify-between flex-row-reverse">
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-3 h-3 bg-dark-700 border-2 border-gray-400 rounded-full"></div>
+                        
+                        <div class="md:w-[45%] md:pl-12 mb-4 md:mb-0">
+                            <h3 class="text-xl font-display text-white font-bold">Warehouse Sub-Leader</h3>
+                            <div class="text-accent-blue text-sm font-medium mt-1">PT Samsung Electronics Indonesia</div>
+                            <div class="text-gray-500 text-xs mt-2 font-mono">2017 - 2020 | CIKARANG</div>
+                        </div>
+                        <div class="md:w-[45%] md:pr-12 md:text-right">
+                            <div class="glass-card p-5 text-sm text-gray-400 font-light">
+                                High-velocity tech logistics. 900+ SKUs. Managed team of 8. Executed 100% stock accuracy under strict global standards.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:hidden absolute left-[-4px] top-1.5 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
+                </div>
+                
+                <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 top-4 bottom-4 w-px bg-white/10 -z-10"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 bg-dark-900 relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="glass-card p-10 md:p-16 text-center reveal border-t-4 border-t-accent-cyan">
+                <h2 class="font-display text-3xl md:text-4xl text-white font-bold mb-6">Initialize Communication</h2>
+                <p class="text-gray-400 font-light mb-10 max-w-2xl mx-auto">
+                    Ready to elevate your supply chain infrastructure? Let's discuss executive roles, digital transformation projects, or operational strategy.
+                </p>
+                
+                <div class="flex flex-col md:flex-row justify-center gap-6 mb-10">
+                    <a href="mailto:abihabudin.01@gmail.com" class="glass-card px-6 py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
+                        <i class="fas fa-envelope text-accent-cyan group-hover:scale-110 transition-transform"></i>
+                        <span class="text-white font-medium text-sm">abihabudin.01@gmail.com</span>
+                    </a>
+                    <a href="https://wa.me/6285717050604" target="_blank" class="glass-card px-6 py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
+                        <i class="fab fa-whatsapp text-green-400 group-hover:scale-110 transition-transform text-lg"></i>
+                        <span class="text-white font-medium text-sm">+62 857 1705 0604</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/abi-habudin/" target="_blank" class="glass-card px-6 py-4 flex items-center justify-center gap-3 hover:bg-white/5 transition-colors group">
+                        <i class="fab fa-linkedin-in text-accent-blue group-hover:scale-110 transition-transform text-lg"></i>
+                        <span class="text-white font-medium text-sm">LinkedIn Profile</span>
+                    </a>
+                </div>
+                
+                <a href="https://drive.google.com/file/d/1Sp1OKrBWz01msuznDl8iUUW_VEl83dhg/view?usp=sharing" target="_blank" class="btn-cyber px-8 py-3 text-sm font-bold rounded inline-block">
+                    <i class="fas fa-file-pdf mr-2"></i> DOWNLOAD PDF DOSSIER
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark-900 border-t border-white/5 text-gray-600 py-6 text-center text-xs font-mono">
+        <p>SYSTEM LOG: PORTFOLIO_V2.0 | &copy; 2026 ABI HABUDIN | STATUS: ONLINE</p>
+    </footer>
+
+    <script>
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for scroll animations
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // HAPUS SCRIPT LAMA: Trigger hero animations instantly dihilangkan
+        // Karena sekarang kita men-trigger-nya setelah Intro Selesai.
+
+        // Navbar blur effect on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg', 'shadow-accent-cyan/5');
+            } else {
+                navbar.classList.remove('shadow-lg', 'shadow-accent-cyan/5');
+            }
+        });
+
+        /* --- THREE.JS ADVANCED BACKGROUND --- */
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            
+            // Camera setup
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 150;
+
+            // Renderer setup
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Create Network Nodes (Points)
+            const particleCount = 200;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const velocities = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                // Sphere distribution
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                const radius = 80 + Math.random() * 40;
+
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta); // x
+                positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta); // y
+                positions[i * 3 + 2] = radius * Math.cos(phi); // z
+
+                velocities.push({
+                    x: (Math.random() - 0.5) * 0.2,
+                    y: (Math.random() - 0.5) * 0.2,
+                    z: (Math.random() - 0.5) * 0.2
+                });
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            // Tech point styling
+            const material = new THREE.PointsMaterial({
+                color: 0x00F0FF,
+                size: 1.5,
+                transparent: true,
+                opacity: 0.8,
+            });
+
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // Create Lines connecting nearby nodes (Supply Chain Web)
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0x3B82F6,
+                transparent: true,
+                opacity: 0.15
+            });
+            
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - window.innerWidth / 2);
+                mouseY = (event.clientY - window.innerHeight / 2);
+            });
+
+            // Animation Loop
+            const animate = function () {
+                requestAnimationFrame(animate);
+
+                // Gentle rotation
+                particles.rotation.y += 0.001;
+                particles.rotation.x += 0.0005;
+
+                // Mouse parallax effect
+                targetX = mouseX * 0.05;
+                targetY = mouseY * 0.05;
+                camera.position.x += (targetX - camera.position.x) * 0.02;
+                camera.position.y += (-targetY - camera.position.y) * 0.02;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // Initialize 3D background when loaded
+        window.addEventListener('load', initThreeJS);
+
+        /* --- INTRO SHATTER ANIMATION LOGIC --- */
+        const initIntro = () => {
+            const introScreen = document.getElementById('intro-screen');
+            const shatterContainer = document.getElementById('shatter-container');
+            const introText = document.getElementById('intro-text-container');
+            const introGlow = document.getElementById('intro-glow');
+            const clickOverlay = document.getElementById('click-overlay');
+            
+            // Kunci scroll saat intro aktif
+            document.body.style.overflow = 'hidden';
+
+            // Membuat Grid Potongan Gambar (12x12 = 144 Potongan)
+            const gridSize = 12; 
+            const size = 200; 
+            const fragSize = size / gridSize;
+
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const frag = document.createElement('div');
+                    frag.classList.add('intro-fragment');
+                    frag.style.width = `${fragSize}px`;
+                    frag.style.height = `${fragSize}px`;
+                    frag.style.left = `${j * fragSize}px`;
+                    frag.style.top = `${i * fragSize}px`;
+                    
+                    // Mengatur background masing-masing potongan agar membentuk gambar utuh
+                    frag.style.backgroundPosition = `-${j * fragSize}px -${i * fragSize}px`;
+                    shatterContainer.appendChild(frag);
+                }
+            }
+
+            // Aksi saat foto diklik
+            let isShattered = false;
+            shatterContainer.addEventListener('click', () => {
+                if (isShattered) return;
+                isShattered = true;
+
+                // 1. Hilangkan batasan bentuk lingkaran dan border agar kepingan bisa terbang keluar
+                shatterContainer.style.overflow = 'visible';
+                shatterContainer.style.border = 'none';
+                shatterContainer.style.boxShadow = 'none';
+                clickOverlay.style.display = 'none';
+
+                // 2. Sembunyikan teks dan efek cahaya
+                introText.style.opacity = '0';
+                introText.style.transform = 'translateY(20px)';
+                introGlow.style.opacity = '0';
+
+                // 3. Ledakkan Kepingan (Shatter Effect)
+                const fragments = document.querySelectorAll('.intro-fragment');
+                fragments.forEach(frag => {
+                    // Kalkulasi arah terbang acak
+                    const tx = (Math.random() - 0.5) * 1000; // Jarak X
+                    const ty = (Math.random() - 0.5) * 1000; // Jarak Y
+                    const rot = (Math.random() - 0.5) * 720; // Putaran
+                    const scale = Math.random() * 2; // Ukuran
+                    
+                    frag.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${scale})`;
+                    frag.style.opacity = '0'; // Pudar perlahan
+                });
+
+                // 4. Hilangkan layar intro hitam dan masuk ke website utama
+                setTimeout(() => {
+                    introScreen.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        introScreen.style.display = 'none';
+                        document.body.style.overflow = ''; // Kembalikan fungsi scroll
+                        
+                        // Mulai jalankan animasi Hero Section (teks masuk dari bawah)
+                        document.querySelectorAll('header .reveal').forEach(el => el.classList.add('active'));
+                    }, 800); // Tunggu sampai layar intro benar-benar transparan
+                }, 700); // Delay sebelum layar utama mulai terlihat
+            });
+        };
+
+        // Inisialisasi Intro saat elemen web selesai dimuat
+        window.addEventListener('DOMContentLoaded', initIntro);
+    </script>
+</body>
+</html>
