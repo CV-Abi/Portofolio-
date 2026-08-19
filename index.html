@@ -311,6 +311,9 @@
             <p class="text-gray-600 text-[9px] md:text-[10px] mt-6 tracking-widest uppercase">
                 Choose your language to continue
             </p>
+            <p id="voice-status" class="text-accent-cyan/60 text-[9px] mt-3 tracking-wider opacity-0 transition-opacity duration-300">
+                <i class="fas fa-volume-high mr-1"></i> VOICE INTRO
+            </p>
         </div>
     </div>
 
@@ -1243,30 +1246,94 @@
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         }
 
+        function getBestVoice(langCode) {
+            if (!('speechSynthesis' in window)) return null;
+
+            const voices = window.speechSynthesis.getVoices() || [];
+            const prefix = (voiceLanguageMap[langCode] || 'en-US').substring(0, 2).toLowerCase();
+
+            return voices.find(v => v.lang && v.lang.toLowerCase() === (voiceLanguageMap[langCode] || 'en-US').toLowerCase())
+                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix))
+                || voices.find(v => v.default)
+                || voices[0]
+                || null;
+        }
+
         function speakIntroduction(lang = selectedIntroLanguage) {
-            if (!('speechSynthesis' in window)) return;
+            if (!('speechSynthesis' in window)) {
+                console.warn('Speech Synthesis is not supported by this browser.');
+                return false;
+            }
 
-            stopIntroVoice();
+            const synth = window.speechSynthesis;
+            synth.cancel();
 
-            const utterance = new SpeechSynthesisUtterance(
-                introVoiceText[lang] || introVoiceText.en
-            );
+            const text = introVoiceText[lang] || introVoiceText.en;
+            const utterance = new SpeechSynthesisUtterance(text);
 
             utterance.lang = voiceLanguageMap[lang] || 'en-US';
-            utterance.rate = 0.92;
+            utterance.rate = 0.88;
             utterance.pitch = 1;
             utterance.volume = 1;
 
-            const voices = window.speechSynthesis.getVoices();
-            const prefix = utterance.lang.substring(0, 2).toLowerCase();
-            const preferredVoice = voices.find(v =>
-                v.lang && v.lang.toLowerCase().startsWith(prefix)
-            );
+            const voice = getBestVoice(lang);
+            if (voice) utterance.voice = voice;
 
-            if (preferredVoice) utterance.voice = preferredVoice;
+            // Chrome sometimes needs a small delay after cancel().
+            setTimeout(() => {
+                synth.speak(utterance);
 
-            window.speechSynthesis.speak(utterance);
+                // Some Chromium versions pause speech unexpectedly.
+                setTimeout(() => {
+                    if (synth.speaking && synth.paused) synth.resume();
+                }, 250);
+            }, 80);
+
+            return true;
         }
+
+        function playAutomaticWelcome() {
+            if (!('speechSynthesis' in window)) return;
+
+            const synth = window.speechSynthesis;
+            synth.cancel();
+
+            // Chrome may initialize voices asynchronously.
+            const speak = () => {
+                const utterance = new SpeechSynthesisUtterance(
+                    "Welcome to my digital portfolio. Explore the intersection of supply chain leadership, technology, and digital transformation. Please choose your language."
+                );
+
+                utterance.lang = "en-US";
+                utterance.rate = 0.88;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+
+                const voices = synth.getVoices() || [];
+                const voice = voices.find(v => v.lang && v.lang.toLowerCase() === "en-us")
+                    || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"))
+                    || voices.find(v => v.default);
+
+                if (voice) utterance.voice = voice;
+
+                const status = document.getElementById('voice-status');
+                if (status) status.style.opacity = '1';
+
+                synth.speak(utterance);
+
+                // Keep Chrome from remaining paused.
+                setTimeout(() => {
+                    if (synth.speaking && synth.paused) synth.resume();
+                }, 300);
+
+                setTimeout(() => {
+                    if (status) status.style.opacity = '0';
+                }, 7000);
+            };
+
+            // Give the browser a moment to initialize its speech engine.
+            setTimeout(speak, 500);
+        };
 
         window.setReadingMode = (mode) => {
             readingMode = mode;
@@ -1378,7 +1445,13 @@
             document.body.classList.add('lang-en');
 
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.onvoiceschanged = () => {};
+                // Initialize the browser voice engine, then automatically play the welcome.
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+
+                playAutomaticWelcome();
             }
         };
 
